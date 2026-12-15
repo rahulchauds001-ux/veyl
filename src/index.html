@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VEYL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="notch-stage">
+    <div id="notchShell" class="notch-shell">
+      <!-- Unified Nectar-style Single-Path Silhouette Fill (OLED / Wallpaper Glass / Album Wash) -->
+      <div id="surfaceFill" class="surface-fill" aria-hidden="true">
+        <div id="wallpaperBlur" class="wallpaper-blur"></div>
+        <div class="notch-wash"></div>
+        <div class="glass-sheen"></div>
+      </div>
+      <!-- Unified Single-Path 1px Specular Hairline Outline (exact silhouette + flares) -->
+      <svg id="edgeOutline" class="edge-outline" shape-rendering="geometricPrecision" aria-hidden="true">
+        <path id="edgeOutlinePath" d=""></path>
+      </svg>
+
+      <!-- Left & Right Carousel Arrows -->
+      <button id="btnNavPrev" class="side-nav prev" title="Previous view">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button id="btnNavNext" class="side-nav next" title="Next view">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+
+      <div class="notch-inner">
+        <!-- 1. Compact Idle Pill -->
+        <div class="compact-bar" title="Hover to expand">
+          <div class="compact-left">
+            <div id="compactArt" class="mini-art"></div>
+            <svg id="compactPomoRing" class="pomo-ring-svg" viewBox="0 0 18 18" title="Focus timer status">
+              <circle class="pomo-ring-bg" cx="9" cy="9" r="6.5"></circle>
+              <circle id="compactPomoArc" class="pomo-ring-fg" cx="9" cy="9" r="6.5" stroke-dasharray="40.84" stroke-dashoffset="0"></circle>
+            </svg>
+          </div>
+          <div id="compactTime" class="compact-time">08:45</div>
+          <div class="compact-right">
+            <div id="compactEq" class="eq-bars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Greeting / Routine / Episode Toast Pill -->
+        <div class="toast-view">
+          <div class="toast-left">
+            <div id="toastIcon" class="toast-icon-wrap">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+            </div>
+            <div>
+              <div id="toastTitle" class="toast-title">Good morning, Rahul Chaudhary</div>
+              <div id="toastSub" class="toast-sub">Ready for the day</div>
+            </div>
+          </div>
+          <div id="toastTime" class="toast-time">08:45</div>
+        </div>
+
+        <!-- 3. Expanded Multi-Module Dashboard -->
+        <div class="expanded-view">
+          <div class="exp-top">
+            <div id="expLeftLabel" class="exp-top-left"><span>Rahul</span></div>
+            <div class="exp-top-center">
+              <button id="btnStatusRing" class="status-ring-btn" title="Open Focus Timer">
+                <svg class="pomo-ring-svg" viewBox="0 0 18 18">
+                  <circle class="pomo-ring-bg" cx="9" cy="9" r="6.5"></circle>
+                  <circle id="expPomoArc" class="pomo-ring-fg" cx="9" cy="9" r="6.5" stroke-dasharray="40.84" stroke-dashoffset="0"></circle>
+                </svg>
+              </button>
+              <span id="expDateTime">Tue 15 Dec  08:45</span>
+            </div>
+            <div id="expRightSlot" class="exp-top-right">
+              <div id="expEq" class="eq-bars">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 1: Music, Click-to-Seek, Volume & 1-Click Mic Mute -->
+          <div id="tab-music" class="tab-panel active">
+            <div class="music-compact-layout">
+              <div class="music-hero-row">
+                <div id="albumCover" class="album-art"></div>
+                <div class="track-info">
+                  <div id="trackTitle" class="track-title">Paper Sky</div>
+                  <div id="trackArtist" class="track-sub">Lumen Coast - Summer Tapes</div>
+                </div>
+              </div>
+              <div class="scrubber-row">
+                <span id="timeElapsed">1:14</span>
+                <div id="scrubTrack" class="scrub-track clickable" title="Click to seek"><div id="progressFill" class="scrub-fill"></div></div>
+                <span id="timeRemaining">-2:29</span>
+              </div>
+              <div class="transport-row">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <button id="btnJumpLyrics" class="icon-btn" title="Synced Lyrics">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="9" x2="16" y2="9"></line><line x1="8" y1="13" x2="13" y2="13"></line></svg>
+                  </button>
+                  <button id="btnMicMute" class="icon-btn mic-btn" title="Toggle Microphone Mute">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                  </button>
+                </div>
+                <div class="transport-center">
+                  <button id="btnPrev" class="icon-btn" title="Previous">
+                    <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path></svg>
+                  </button>
+                  <button id="btnPlayPause" class="icon-btn play-main" title="Play / Pause">
+                    <svg class="icon icon-lg icon-fill" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+                  </button>
+                  <button id="btnNext" class="icon-btn" title="Next">
+                    <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path></svg>
+                  </button>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;position:relative;">
+                  <button id="btnAudioOut" class="icon-btn" title="Switch Audio Output (Headphones / Speakers)">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+                  </button>
+                  <div id="audioOutMenu" class="audio-out-menu"></div>
+                  <div id="volControl" class="vol-wrap" title="Hover or scroll for volume · click icon to mute">
+                    <input id="volSlider" class="vol-range" type="range" min="0" max="100" value="72" />
+                    <button id="btnSpeakerMute" class="icon-btn" style="padding:0;" title="Mute / Unmute">
+                      <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Synced Lyrics in Album Colors -->
+          <div id="tab-lyrics" class="tab-panel">
+            <div class="lyrics-split">
+              <div class="lyrics-left">
+                <div class="music-hero-row" style="gap:11px;">
+                  <div id="albumCoverLyrics" class="album-art"></div>
+                  <div class="track-info">
+                    <div id="trackTitleLyrics" class="track-title" style="font-size:13.5px;">Paper Sky</div>
+                    <div id="trackArtistLyrics" class="track-sub" style="font-size:11px;">Lumen Coast</div>
+                  </div>
+                </div>
+                <div class="scrubber-row">
+                  <span id="timeElapsedLyrics">1:14</span>
+                  <div id="scrubTrackLyrics" class="scrub-track clickable" title="Click to seek"><div id="progressFillLyrics" class="scrub-fill"></div></div>
+                  <span id="timeRemainingLyrics">-2:29</span>
+                </div>
+                <div class="transport-center" style="justify-content:center;gap:20px;">
+                  <button id="btnPrev2" class="icon-btn"><svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path></svg></button>
+                  <button id="btnPlayPause2" class="icon-btn play-main"><svg class="icon icon-lg icon-fill" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></button>
+                  <button id="btnNext2" class="icon-btn"><svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path></svg></button>
+                </div>
+              </div>
+              <div id="lyricsBox" class="lyrics-stream"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Today, at a glance (Nusa 1.2 + ICS Sync) -->
+          <div id="tab-today" class="tab-panel">
+            <div class="today-grid">
+              <div id="notifList" class="notif-stack"></div>
+              <div class="cal-col">
+                <div id="weekStrip" class="week-row"></div>
+                <div>
+                  <div class="tasks-pill">
+                    <div class="tasks-left">
+                      <div class="task-dot"></div>
+                      <div style="min-width:0;">
+                        <div id="taskCount" class="task-count">3 tasks today</div>
+                        <div id="taskNext" class="task-next">Next: Weekly sync, 11:00</div>
+                      </div>
+                    </div>
+                    <button id="btnToggleAlertDrawer" class="add-rem-btn" title="Add episode or event alert">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                  </div>
+                  <div id="alertDrawer" class="alert-drawer">
+                    <input id="alertTitleInput" class="clean-input" style="flex:1" placeholder="Episode / event..." />
+                    <input id="alertTimeInput" class="clean-input" type="time" value="21:00" style="width:72px" />
+                    <button id="btnAddAlert" class="clean-btn">Set</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: Focus / Pomodoro Timer -->
+          <div id="tab-focus" class="tab-panel">
+            <div class="focus-panel">
+              <div class="focus-left">
+                <svg class="focus-ring-lg" viewBox="0 0 64 64">
+                  <circle class="ring-bg" cx="32" cy="32" r="27" stroke-width="4"></circle>
+                  <circle id="focusRingLg" class="ring-fg" cx="32" cy="32" r="27" stroke="#30d158" stroke-width="4" stroke-dasharray="169.65" stroke-dashoffset="0"></circle>
+                </svg>
+                <div>
+                  <div id="pomoModeLabel" class="metric-label">Focus Session</div>
+                  <div id="pomoTimerText" class="focus-digits">25:00</div>
+                  <div id="pomoSubLabel" class="metric-sub">Deep work · status ring synced</div>
+                </div>
+              </div>
+              <div class="focus-actions">
+                <div class="pomo-seg">
+                  <button id="btnPomoWork" class="pomo-seg-btn active">25m Focus</button>
+                  <button id="btnPomoBreak" class="pomo-seg-btn">5m Break</button>
+                </div>
+                <div class="quick-timer-row">
+                  <button class="qt-pill" data-qt-min="5" data-qt-label="5m Quick Timer">5m</button>
+                  <button class="qt-pill" data-qt-min="10" data-qt-label="10m Quick Timer">10m</button>
+                  <button class="qt-pill" data-qt-min="15" data-qt-label="15m Quick Timer">15m</button>
+                  <button id="btnCustomTimerToggle" class="qt-pill qt-custom-btn">Custom</button>
+                </div>
+                <div id="customTimerRow" class="custom-timer-row">
+                  <input id="customTimerMin" class="qt-input qt-min" type="number" min="1" max="180" value="12" title="Minutes" />
+                  <input id="customTimerLabel" class="qt-input qt-lbl" type="text" maxlength="24" placeholder="Label (e.g. Call)" />
+                  <button id="btnCustomTimerGo" class="qt-go-btn">Go</button>
+                </div>
+                <div class="pomo-btn-row">
+                  <button id="btnPomoToggle" class="pomo-primary-btn">Start</button>
+                  <button id="btnPomoReset" class="pomo-reset-btn">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4B: Instant Scratchpad (Auto-Saved Quick Notes) -->
+          <div id="tab-notes" class="tab-panel">
+            <div class="notes-panel">
+              <div class="notes-head">
+                <span id="notesStatus" class="notes-status">Auto-saved</span>
+                <div class="notes-actions">
+                  <button id="btnCopyNotes" class="notes-mini-btn" title="Copy all notes">Copy</button>
+                  <button id="btnClearNotes" class="notes-mini-btn danger" title="Clear scratchpad">Clear</button>
+                </div>
+              </div>
+              <textarea id="scratchpadInput" class="scratchpad-area" spellcheck="false" placeholder="Jot down quick notes, links, numbers, or to-dos... auto-saves instantly."></textarea>
+            </div>
+          </div>
+
+          <!-- TAB 5: System Activity (Clean Rings + Temps + Top Processes) -->
+          <div id="tab-stats" class="tab-panel">
+            <div class="stats-wrap">
+              <div class="metrics-row">
+                <div class="metric-box">
+                  <div>
+                    <div class="metric-label">CPU</div>
+                    <div id="cpuVal" class="metric-num">16%</div>
+                    <div id="cpuTemp" class="metric-sub">48°C</div>
+                  </div>
+                  <svg class="ring-svg" viewBox="0 0 36 36">
+                    <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
+                    <circle id="cpuRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#0a84ff" stroke-dasharray="94.25" stroke-dashoffset="79"></circle>
+                  </svg>
+                </div>
+                <div class="metric-box">
+                  <div>
+                    <div class="metric-label">RAM</div>
+                    <div id="ramVal" class="metric-num">9.2 GB</div>
+                    <div id="ramSub" class="metric-sub">of 16 GB</div>
+                  </div>
+                  <svg class="ring-svg" viewBox="0 0 36 36">
+                    <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
+                    <circle id="ramRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#30d158" stroke-dasharray="94.25" stroke-dashoffset="40"></circle>
+                  </svg>
+                </div>
+                <div class="metric-box">
+                  <div>
+                    <div class="metric-label">GPU</div>
+                    <div id="gpuVal" class="metric-num">21%</div>
+                    <div id="gpuTemp" class="metric-sub">44°C</div>
+                  </div>
+                  <svg class="ring-svg" viewBox="0 0 36 36">
+                    <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
+                    <circle id="gpuRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#bf5af2" stroke-dasharray="94.25" stroke-dashoffset="74"></circle>
+                  </svg>
+                </div>
+              </div>
+              <div id="procList" class="proc-grid"></div>
+              <div id="btBatteryBar" class="bt-battery-bar"></div>
+            </div>
+          </div>
+
+          <!-- TAB 6: Shelf & Live Clipboard (Exact Nusa 1.2) -->
+          <div id="tab-files" class="tab-panel">
+            <div class="shelf-full">
+              <div id="shelfZone" class="shelf-drop-area"></div>
+              <div class="shelf-bottom-bar">
+                <button id="btnClearShelf" class="clear-pill">Clear all</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 7: Dedicated Batch File Converter (Exact Reference UI + Real PDF) -->
+          <div id="tab-converter" class="tab-panel">
+            <div class="converter-grid">
+              <div class="conv-drop-col">
+                <div class="conv-col-head">
+                  <span>Files</span>
+                  <button id="btnPickConvFile" style="background:none;border:none;color:var(--text-2);cursor:pointer;font-size:13px;" title="Add files">+</button>
+                </div>
+                <input id="convFileInput" type="file" multiple style="display:none" />
+                <div id="convDropzone" class="conv-dropzone">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24" style="opacity:0.65"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                  <span id="convDropLabel">Drop files or click to add</span>
+                </div>
+              </div>
+              <div class="conv-controls-col">
+                <div>
+                  <div class="conv-col-head" style="margin-bottom:5px;"><span>Format</span><span id="convStatus" style="color:var(--ios-blue);text-transform:none;letter-spacing:0;">Ready</span></div>
+                  <div class="fmt-seg">
+                    <button class="fmt-seg-btn" data-fmt="jpg">JPG</button>
+                    <button class="fmt-seg-btn" data-fmt="png">PNG</button>
+                    <button class="fmt-seg-btn active" data-fmt="webp">WEBP</button>
+                    <button class="fmt-seg-btn" data-fmt="pdf">PDF</button>
+                    <button class="fmt-seg-btn" data-fmt="mp4">MP4</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="conv-col-head" style="margin-bottom:3px;"><span>Quality</span><span>Target</span></div>
+                  <div class="quality-row">
+                    <input id="convQuality" class="quality-slider" type="range" min="30" max="100" value="80" />
+                    <span id="convQualityPct" class="quality-pct">80%</span>
+                  </div>
+                  <div class="conv-note">Batch ready · saved cleanly · never overwrites</div>
+                </div>
+                <div class="conv-footer">
+                  <div style="display:flex;gap:6px;">
+                    <select id="convResize" class="conv-select" title="Resize">
+                      <option value="orig">Original</option>
+                      <option value="1920">1920px</option>
+                      <option value="1280">1280px</option>
+                      <option value="800">800px</option>
+                      <option value="50%">50% scale</option>
+                    </select>
+                    <select id="convSaveTo" class="conv-select" title="Save to">
+                      <option value="same">Same folder</option>
+                      <option value="desktop">Desktop</option>
+                    </select>
+                  </div>
+                  <button id="btnRunConvert" class="conv-go-btn">Convert</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Minimal Monochrome Icon-Only Bottom Dock -->
+          <div class="mini-dock">
+            <button class="dock-icon-btn active" data-tab="music" title="Music">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            </button>
+            <button class="dock-icon-btn" data-tab="lyrics" title="Lyrics">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h12M4 18h8"></path></svg>
+            </button>
+            <button class="dock-icon-btn" data-tab="today" title="Today & Calendar">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+            <button class="dock-icon-btn" data-tab="focus" title="Focus & Quick Timers">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><polyline points="12 9 12 13 15 15"></polyline><line x1="9" y1="2" x2="15" y2="2"></line></svg>
+            </button>
+            <button class="dock-icon-btn" data-tab="notes" title="Instant Scratchpad">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            </button>
+            <button class="dock-icon-btn" data-tab="stats" title="Activity">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </button>
+            <button class="dock-icon-btn" data-tab="files" title="Shelf & Clipboard">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </button>
+            <button class="dock-icon-btn" data-tab="converter" title="File Converter">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+            </button>
+            <div class="dock-sep"></div>
+            <button id="btnOpenSettings" class="dock-icon-btn" title="Settings">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nusa 1.2 Authentic Settings Window (v4.0) -->
+  <div id="settingsBackdrop" class="settings-backdrop">
+    <div class="settings-win">
+      <div class="settings-nav">
+        <div class="traffic-lights">
+          <span id="btnCloseSettings" class="tl-red" title="Close"></span>
+          <span class="tl-yel"></span>
+          <span class="tl-grn"></span>
+        </div>
+        <button class="nav-item active" data-sec="appearance">
+          <span class="nav-sq" style="background:#5e5ce6"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"></rect></svg></span>
+          Appearance
+        </button>
+        <button class="nav-item" data-sec="general">
+          <span class="nav-sq" style="background:#636366"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path></svg></span>
+          Profile &amp; Calendar
+        </button>
+        <button class="nav-item" data-sec="routines">
+          <span class="nav-sq" style="background:#30b0c7"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg></span>
+          Daily Routines
+        </button>
+        <button class="nav-item" data-sec="gaming">
+          <span class="nav-sq" style="background:#30d158"><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+          Gaming &amp; Boot
+        </button>
+      </div>
+
+      <div class="settings-pane">
+        <div id="sec-appearance" class="settings-sec active">
+          <div class="pane-title">Appearance</div>
+          <div class="micro-label">Notch Style</div>
+          <div class="style-grid">
+            <div class="style-opt selected" data-style="classic">
+              <div class="style-thumb classic"></div>
+              <div class="style-cap">Classic</div>
+            </div>
+            <div class="style-opt" data-style="floating">
+              <div class="style-thumb floating"></div>
+              <div class="style-cap">Floating</div>
+            </div>
+          </div>
+          <div class="micro-label">Material &amp; Display</div>
+          <div class="pref-row">
+            <div><div>Liquid Glass</div><div class="pref-sub">Translucent optical frosted glass finish</div></div>
+            <input id="toggleGlass" type="checkbox" class="ios-switch" />
+          </div>
+          <div class="pref-row">
+            <div><div>Album Color Gradient</div><div class="pref-sub">Infuse notch with playing track colors</div></div>
+            <input id="toggleAlbumColors" type="checkbox" class="ios-switch" checked />
+          </div>
+          <div class="pref-row">
+            <div><div>Notch Scale</div><div class="pref-sub">Resize notch (<span id="scaleValLabel">100%</span>)</div></div>
+            <input id="inputScale" type="range" min="85" max="120" value="100" style="width:110px;accent-color:#0a84ff;" />
+          </div>
+          <div class="pref-row">
+            <div><div>Display Monitor</div><div class="pref-sub">Choose which screen hosts VEYL</div></div>
+            <select id="selectMonitor" class="conv-select" style="width:150px;"></select>
+          </div>
+        </div>
+
+        <div id="sec-general" class="settings-sec">
+          <div class="pane-title">Profile &amp; Calendar</div>
+          <div class="pref-row">
+            <div><div>Display Name</div><div class="pref-sub">Greeting &amp; personal alert name</div></div>
+            <input id="inputUserName" class="clean-input" style="width:158px" value="Rahul Chaudhary" />
+          </div>
+          <div class="pref-row">
+            <div><div>Synced Line-by-Line Lyrics</div><div class="pref-sub">Automatic LRC sync via LRCLIB</div></div>
+            <input id="toggleLyrics" type="checkbox" class="ios-switch" checked />
+          </div>
+          <div class="pref-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div><div>Google Calendar (.ics) Feed</div><div class="pref-sub">Paste your private .ics URL to sync live meetings</div></div>
+            <div style="display:flex;gap:6px;">
+              <input id="inputIcsUrl" class="clean-input" style="flex:1;" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" />
+              <button id="btnSyncIcs" class="clean-btn">Sync</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sec-routines" class="settings-sec">
+          <div class="pane-title">Daily Routines</div>
+          <div id="routineSettingsList"></div>
+        </div>
+
+        <div id="sec-gaming" class="settings-sec">
+          <div class="pane-title">System, Hotkeys &amp; Updates</div>
+          <div class="pref-row">
+            <div><div>Auto-Hide in Fullscreen Games</div><div class="pref-sub">Pauses overlay automatically during fullscreen gaming</div></div>
+            <input id="toggleAutoHide" type="checkbox" class="ios-switch" checked />
+          </div>
+          <div class="pref-row">
+            <div><div>Instant Logon Startup</div><div class="pref-sub">Zero-delay Task Scheduler launch at login</div></div>
+            <input id="toggleInstantStartup" type="checkbox" class="ios-switch" checked />
+          </div>
+          <div class="pref-row">
+            <div><div>Global Hotkeys</div><div class="pref-sub">Alt + N toggle notch · Alt + M instant mic mute</div></div>
+            <span class="sub-count">Active</span>
+          </div>
+          <div class="pref-row">
+            <div><div>Windows Notifications</div><div class="pref-sub">Sync WhatsApp, Discord &amp; system alerts into notch</div></div>
+            <button id="btnWinNotifAccess" class="clean-btn">Windows Privacy</button>
+          </div>
+          <div class="pref-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><div>Auto-Updater (v8.0.0)</div><div id="updateStatusText" class="pref-sub">Check GitHub Releases for new VEYL builds</div></div>
+              <button id="btnCheckUpdates" class="clean-btn">Check</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input id="inputUpdateRepo" class="clean-input" style="flex:1;" placeholder="owner/repo (e.g. rahul/veyl)" />
+              <button id="btnInstallUpdate" class="conv-go-btn" style="display:none;">Install</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friend-Ready 1-Step First-Run Welcome Card -->
+  <div id="welcomeBackdrop" class="settings-backdrop">
+    <div class="welcome-card">
+      <div class="pane-title" style="margin-bottom:4px;">Welcome to VEYL</div>
+      <div class="pref-sub" style="margin-bottom:14px;">Set your name once so greetings and alerts feel yours.</div>
+      <input id="welcomeNameInput" class="clean-input" style="width:100%;margin-bottom:12px;" placeholder="Your display name" value="Rahul Chaudhary" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button id="btnWelcomeFinish" class="conv-go-btn">Start VEYL</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
