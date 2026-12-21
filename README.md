@@ -229,4 +229,6 @@ Quit VEYL and save your work first. Both build scripts stop running instances of
 
 ## Feedback
 
+If VEYL has earned a spot on your desktop, **[star the repository](https://github.com/rahulchauds001-ux/veyl)** so you can find it again. To hear about new builds, choose **Watch → Custom → Releases** on GitHub.
+
 [Report an issue](https://github.com/rahulchauds001-ux/veyl/issues/new) with your Windows version, VEYL version, installation method and the steps that reproduce the problem. For layout issues, include display scaling and monitor count. For media issues, include the player name. Remove personal information from screenshots and logs before posting.
