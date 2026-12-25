@@ -1,0 +1,20 @@
+const results = [];
+function ok(state,msg){if(!state) throw Error(msg);results.push(msg)}
+ok($('welcomeBackdrop').classList.contains("open"),"welcome");
+ok($('welcomeNameInput').value==="" && !$('scratchpadInput').value && $('taskCount').textContent==="0 items today","empty profile");
+ok(!$('notifList').querySelector('[data-nid]')&&!q('.file-tile')&&!q('.clip-list-card'),"empty Inbox, Shelf & clipboard");
+click('btnWelcomeFinish');ok($('welcomeBackdrop').classList.contains('open'),"blank blocked");
+input("welcomeNameInput","Test");press($('welcomeNameInput'),"Enter");await wait(80);
+let cfg=JSON.parse(localStorage.getItem("veyl_profile_v1"));
+ok(cfg.onboarded&&cfg.userName==="Test"&&!cfg.tasks.length&&!cfg.customReminders.length&&!cfg.routines.some(r=>r.enabled),"saved clean profile");
+tab("lyrics");ok(q(".lyric-message").textContent.includes("Play"),"no stale music");
+tab("notes");input("scratchpadInput","= -(3+4)*2");ok($("mathPreviewPill").dataset.val==="-14","inline math");
+click("btnClearNotes");await wait(500);ok(!JSON.parse(localStorage.getItem("veyl_profile_v1")).scratchpad&&$("mathPreviewPill").style.display==="none","clear beats pending save");
+tab('today');q('[data-offset="1"]').click();click('btnToggleAlertDrawer');input('alertTitleInput','Check calendar');click("btnAddAlert");await wait(70);
+ok($("taskCount").textContent.startsWith("1 item"),"selected day");
+q('[data-offset="0"]').click();ok($('taskCount').textContent==="0 items today","calendar isolation");
+click('btnInboxClear');ok(!q('[data-nid]'),"cleared inbox");
+click("btnPinNotch");$("notchShell").dispatchEvent(new MouseEvent('mouseleave'));await wait(610);
+ok($("notchShell").classList.contains("expanded"),"pin");
+click("btnPinNotch");$("notchShell").dispatchEvent(new MouseEvent('mouseleave'));await wait(610);
+ok(!$("notchShell").classList.contains("expanded"),"collapse");report(results);

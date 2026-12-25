@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "VEYL 5.0 Browser Companion",
+  "version": "5.0.0",
+  "description": "Connects Chrome, Brave, and Edge tabs with VEYL 5.0 (127.0.0.1:48917) for instant page summary, selection translation, and comparison.",
+  "permissions": ["activeTab", "tabs", "scripting"],
+  "host_permissions": ["http://127.0.0.1:48917/*"],
+  "action": {
+    "default_title": "Send active page to VEYL 5.0"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

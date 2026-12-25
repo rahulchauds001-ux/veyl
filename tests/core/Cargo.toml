@@ -1,0 +1,14 @@
+[package]
+name="profile-check"
+version="0.1.0"
+edition="2021"
+[dependencies]
+serde = {version="1",features=["derive"]}
+serde_json="1"
+qrcode = {version="0.14",default-features=false,features=["svg"]}
+getrandom="0.3"
+urlencoding="2"
+tokio={version="1",features=["rt-multi-thread","macros","time","net","io-util","fs","sync"]}
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_System_Performance", "Win32_System_SystemInformation", "Win32_System_Power"] }

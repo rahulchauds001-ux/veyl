@@ -55,7 +55,6 @@ pub fn list_app_sessions() -> Result<Vec<AppAudioSession>, String> {
     use std::collections::HashMap;
     use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
     use windows::core::Interface;
-    use windows::Win32::Foundation::S_OK;
     use windows::Win32::Media::Audio::{
         eMultimedia, eRender, IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator,
         ISimpleAudioVolume, MMDeviceEnumerator,
@@ -86,7 +85,7 @@ pub fn list_app_sessions() -> Result<Vec<AppAudioSession>, String> {
             let Ok(ctrl2): Result<IAudioSessionControl2, _> = ctrl.cast() else {
                 continue;
             };
-            if ctrl2.IsSystemSoundsSession() == S_OK {
+            if ctrl2.IsSystemSoundsSession() == windows::Win32::Foundation::S_OK {
                 continue;
             }
             let Ok(pid) = ctrl2.GetProcessId() else {
@@ -137,7 +136,6 @@ pub fn list_app_sessions() -> Result<Vec<AppAudioSession>, String> {
 #[cfg(windows)]
 pub fn set_app_session_audio(pid: u32, volume: Option<u8>, muted: Option<bool>) -> Result<(), String> {
     use windows::core::Interface;
-    use windows::Win32::Foundation::S_OK;
     use windows::Win32::Media::Audio::{
         eMultimedia, eRender, IAudioSessionControl2, IAudioSessionManager2, IMMDeviceEnumerator,
         ISimpleAudioVolume, MMDeviceEnumerator,

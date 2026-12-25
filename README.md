@@ -1,234 +1,116 @@
 <p align="center">
-  <img src="assets/veyl-logo.png" width="80" height="80" alt="" />
+  <img src="assets/veyl-logo.png" width="96" height="96" alt="VEYL Logo" />
 </p>
 
-<h1 align="center">VEYL</h1>
+<h1 align="center">VEYL 5.0.3</h1>
+<p align="center">Ultra-lightweight Dynamic Island & Desktop Notch for Windows 10/11 — built in Rust + Tauri v2.</p>
 
-<p align="center">
-  <strong>A desktop notch for Windows 10 and 11</strong><br />
-  Change the track, start a timer or pick up a file without leaving your current window.
-</p>
+**Windows x64 preview** | [Stable releases](https://github.com/rahulchauds001-ux/veyl/releases/latest)
 
-<p align="center">
-  <a href="https://github.com/rahulchauds001-ux/veyl/releases/latest"><strong>Download for Windows</strong></a> &nbsp; · &nbsp;
-  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp;
-  <a href="#shortcuts">Shortcuts</a> &nbsp; · &nbsp;
-  <a href="#build-on-windows">Build from source</a>
-</p>
+This is a separate preview of the 5.x series. It shares its Windows app ID and profile with the stable edition. If you use v8, test this build on a separate Windows machine to avoid replacing your installation. The built-in update checker follows the stable channel.
 
-<p align="center">
-  <img src="docs/images/lyrics.png" width="676" alt="VEYL in Classic mode showing the current track, playback controls and a highlighted lyric line" />
-  <br />
-  <sub>Classic mode · Lyrics view · Captured from VEYL’s built-in browser preview using sample media.</sub>
-</p>
+## VEYL 5.0.3
 
-VEYL sits at the top of your display. Hover over the notch to open it, choose a tool from the bottom row, then move the pointer away to collapse it. A running timer stays visible in the compact view.
+Press **Alt+K** to open Commands. Type an app name or a saved routine, then press Enter. Under **Settings → VEYL Pilot**, create custom routines, save workspaces and set up conditional actions. **Alt+M** still toggles Windows microphone mute.
 
-[Music](#music-and-audio) · [Focus](#focus-and-notes) · [Calendar](#today-and-reminders) · [Files](#files-and-clipboard) · [Converter](#file-converter) · [Activity](#system-activity) · [Settings](#customize-veyl) · [Privacy](#data-and-privacy) · [Help](#troubleshooting)
+This edition removes the speech assistant, wake-word settings, spoken replies and model store. Previous assistant preferences are ignored. Normal updates preserve notes, profile data and saved workflows. Keep **Start fresh** unchecked during an upgrade.
 
-## Quick start
+## Three ways to use the island
 
-1. Open the [latest release](https://github.com/rahulchauds001-ux/veyl/releases/latest). Under **Assets**, download the VEYL setup file ending in `.exe`. The source archives are for developers.
-2. Run the installer. Choose **Just me** for a per-user installation, then launch VEYL.
-3. Enter your display name on the welcome screen and select **Start VEYL**.
-4. Hover over the top center of your screen. Select the timer icon, then **5m** to start a countdown. Move away to see the remaining time in the notch.
+- Glance shows one primary activity with room for a second signal. Hover opens the full dashboard by default. V3.0.0 Quick Peek migrates to Full once. Select Quick Peek again in Appearance to keep it. Click only is preserved. In Peek, swap activities with the chip. Click the body or press Alt+N to open the dashboard. Escape backs out. On a focused compact bar, Down opens Peek.
+- In Appearance, choose Quick peek, Full dashboard or Click only. The shield in the quick actions or tray masks VEYL. Enable it before sharing a desktop. Windows presentation detection does not cover every sharing tool.
+- Click the Today event summary to prepare audio or notes. No automatic meeting joins. Group Shelf files for this session. Successful batches retain the most recent 100 outputs in this session. Resume skips finished inputs. Use Show, Shelf or Phone QR on a selected result. Sharing runs over local HTTP on a trusted network for up to 120 seconds. Stop cancels a running transfer.
+- Pip distinguishes a drop, interrupted work, and saved results. Hover and follow controls are independent. Activity falls back to GPU Engine counters if NVML does not supply utilization. Some drivers may expose neither usage nor temperature.
+- This is an in-place upgrade under com.veyl.desktop. Install on a separate Windows test machine if VEYL 2 needs to remain installed. Keep Start fresh off when upgrading an existing profile.
 
-**Which version am I using?** The [v0.1.0 installer notes](https://github.com/rahulchauds001-ux/veyl/releases/tag/v0.1.0) and the public [source configuration](src-tauri/tauri.conf.json) use different version numbers. The source identifies itself as `8.0.0`. Use the release notes for the installer you downloaded. The walkthrough and screenshots below follow the public source, including its sample tracks, files and activity readings.
+File results cover supported file types directly in Downloads, Desktop, Documents and Pictures. Nested folders and other disks are outside the scan. The PDF converter exports page 1 to JPG, PNG or WEBP. An error leaves the failed item queued. A saved output has a Show link.
 
-<details>
-<summary><strong>Using the v0.1.0 Windows installer? See its extra controls</strong></summary>
+Setup turns on sign-in launch by default. Windows decides when to run sign-in entries. Existing VEYL data is preserved unless the user explicitly chooses a reset or removal. Feedback is optional and appears after removal. Choosing Review on GitHub opens a prefilled public issue in the browser. The user decides whether to submit. Nothing is sent by simply uninstalling.
 
-The v0.1.0 release notes describe these additional actions. They may be absent when you build the public source.
+## Automatic performance
 
-| Task | In the v0.1.0 installer |
+This version sorts after 2.0.0. The bundle ID and existing user profile location stay the same.
+
+The dark setup shows the detected RAM and recommended profile before installation. The same app runs on every PC and checks again when launched. See **Settings → Profile & Calendar** for the active profile and reason. Detection uses Windows APIs locally. If installed RAM is unavailable, the app uses Windows-visible memory and falls back to Balanced if both readings fail.
+
+| Installed RAM | Default | Activity refresh while open | Bluetooth scan | App list retained after closing Commands |
+| --- | --- | --- | --- | --- |
+| Up to 6 GB | Lite | 3 s | 120 s | Released immediately |
+| Over 6 through 12 GB | Balanced | 2.2 s | 75 s | 30 s |
+| Over 12 GB | Standard | 1.5 s | 45 s | 90 s |
+
+Available memory below 3 GiB caps the profile at Balanced. Below 1.5 GiB or with Windows Battery Saver enabled, VEYL selects Lite. Memory thresholds for recovery are 2 GiB and 3.5 GiB to prevent repeated switches. The existing drive watcher samples device state approximately every 2.5 seconds. Only changed status is pushed to the UI. Pip gaze and the audio visualizer refresh less often in lighter profiles. Hover, clicks, playback controls and focus timers retain their timing. No applications are closed and no system power settings are changed by this policy.
+
+On Windows systems reporting a mobile chassis and a valid, non-UPS battery, Activity shows its percentage. Hover the percentage to see its status. The initial reading is silent. Changes between plugged in, charging and unplugged, reaching 100% on AC and dropping to 20% unplugged can trigger island alerts. DND queues the alerts. Pip shows tired eyes on low battery. The percentage stays hidden on devices without a valid reading.
+
+## Command Bar
+
+After onboarding, press **Alt+K** or click **Commands** beside the clock. Use **Ctrl+K** inside VEYL if another application owns Alt+K. Use the arrow keys to select, Enter to act and Esc to return to the previous tab. Ctrl+Enter reveals a selected file or app shortcut in Explorer. Click a star or use Ctrl+P to pin up to eight supported actions.
+
+| Example | Action |
 | --- | --- |
-| Silence interruptions | Toggle **Do Not Disturb** in Today or the tray to queue alerts. Press <kbd>Alt</kbd> + <kbd>B</kbd> to mute system audio and pause playback. |
-| Move a file to your phone | Use **Instant Drop** and scan its QR code from a phone on the same local Wi-Fi network. |
-| Keep a download running | Turn on **Keep Awake** from the notch or tray. Turn it off again when the transfer finishes. |
-| Calculate in a note | Start a Scratchpad calculation with an equals sign, for example `= 48 / 6`. |
-| Disconnect a drive | Use **Safe Eject** in the removable drive panel before unplugging it. |
+| `chrome kholo`, `app spotify` | Find a Windows Start menu shortcut and open it |
+| `win teams` | Switch to a matching open window |
+| `file invoice` | Find a document or media file by part of its name |
+| `this pc`, `downloads`, `documents` | Open Explorer |
+| `mic off`, `mic on`, `volume 35` | Change the active microphone mute state or output volume |
+| `mix spotify 30`, `mix discord mute` | Set the selected active app's volume or mute state |
+| `output`, `output head` | Choose a Windows audio output |
+| `10 min ka timer`, `timer 5`, `dnd on` | Start a 1–180 minute timer or change manual DND |
+| `note Follow up tomorrow` | Append a line to the local Scratchpad |
+| `= (250 + 50) * 3` | Calculate and copy the result |
+| `bluetooth`, `wi-fi`, `display`, `task manager` | Open the corresponding Windows page or utility |
+| `web tauri docs`, `yt jazz music` | Search Google or YouTube in the default browser |
+| `activity`, `clipboard`, `lyrics`, `converter` | Open the relevant VEYL view |
 
-</details>
+### Scope and privacy
 
-## Shortcuts
+The command bar uses a local set of English and Hinglish patterns. Typed commands use local patterns without a language model or shell prompt. It does not retain typed search history. Only explicit web searches send query text to a search provider. A note is saved as Scratchpad content and a copied result goes to the Windows clipboard. Window titles are requested when you use the window selector and discarded when it closes. Pip gaze remains independent of this feature.
 
-| Control | Action |
-| --- | --- |
-| <kbd>Alt</kbd> + <kbd>N</kbd> | Expand or collapse the notch from another app. |
-| <kbd>Alt</kbd> + <kbd>M</kbd> | Toggle the default Windows microphone. Check the mute indicator before speaking. |
-| Left and right arrows on the panel | Step through the eight tools. |
-| Status ring beside the clock | Jump straight to Focus. |
-| VEYL tray icon | Show or hide VEYL, open Settings or quit the app. |
+App lookup reads .lnk entries in the two standard Start menu Programs directories on demand, up to 4,000 entries per root, six levels deep. It caches up to 1,500 results while in use, with retention after closing determined by the profile. Apps without such shortcuts, including some Store apps, may be absent. File search reads up to 1,800 immediate entries per folder in Downloads, Desktop, Documents and Pictures, with up to 24 matching results. It skips hidden and system files and only offers common document, picture, audio and video formats. It does not index drives or search file contents. Closing a window or removing a file before selection may invalidate a result. Windows can limit switching to some windows. Results and device lists depend on the current Windows account.
 
-## Music and audio
+### Development
 
-Start playback in a player that supports Windows media controls. Open **Music** to see the track and artist. Use previous, play/pause and next, or click the progress bar to seek if the player supports it.
+- `src/commands.js` handles the catalog, parser, favourites, results, race checks and keyboard commands.
+- `src-tauri/src/command_bar.rs` implements bounded folder search, window selection, settings shortcuts and browser search. Native choices are resolved again before use.
+- `src-tauri/src/hotkeys.rs` registers Alt+K. The app keeps Alt+N, Alt+M and Alt+B.
+- `src/app.js` and `src/styles.css` include the spring transition with continuous album art and Pip movement.
+- Run `python tests/command_smoke.py` with Python Playwright and Chromium installed. The test uses a mock API, runs offline and does not control the host.
 
-- **Switch devices.** Select the headphones icon → **Outputs**, then choose your speakers, headset or display.
-- **Adjust one app.** Open **App Mixer** in the same menu. Lower your music while keeping a call at its current volume.
-- **Adjust the whole PC.** Scroll over the volume control or use its slider. Click the speaker to mute output. The microphone has a separate control.
-- **Follow the lyrics.** Open **Lyrics** to see the active line and the lines that follow. VEYL looks up the track on LRCLIB. Some tracks have only plain text or no match.
+## Pip
 
-## Focus and notes
+Pip is a single canvas companion inside the island. Onboarding comes first. Settings → Appearance lets you turn off Pip or just cursor and window following. Existing profiles keep their saved visibility and following preferences.
 
-<p align="center">
-  <img src="docs/images/focus.png" width="628" alt="Floating focus timer counting down from 25 minutes with Pause, Reset and quick presets" />
-</p>
+- Tap once for a smile and twice for a wink. Three pointer taps within 950 ms bring out a short grumpy expression. Tap a sleeping Pip to wake it.
+- Hold for 520 ms or Shift-click for Focus during a timer, Music during playback, or Shelf otherwise.
+- Right-click to switch Watch on or off for this track. Video detection uses Windows media information. Browsers sometimes report a video as audio or omit media information entirely.
+- Pip glances toward a new foreground window and follows the pointer. Blinks, brief glances and naps use one-shot timers. Pip uses existing audio levels to move with music.
+- Pip reacts to file drops, successful conversions, detected completed downloads and finished timers. Download signals are best effort for the most recent named partial file in the standard Downloads folder. Short or concurrent downloads can be missed.
+- A low unplugged laptop battery at 20% or below gives Pip tired eyes. DND still allows taps. Video follows cursor movement, then looks back down. Detected full-screen games quiet Pip. Live eyes, the default, keeps gaze and blink active even with Windows animation effects disabled. Select Windows to follow the OS preference or Still to stop eye motion. Borderless games may not report full-screen status.
 
-| To start | Choose |
-| --- | --- |
-| A work session | **25m Focus** → **Start** |
-| A short break | **5m Break** → **Start** |
-| A quick countdown | **5m**, **10m** or **15m**. The timer starts immediately. |
-| A named timer | **Custom** → enter 1–180 minutes and an optional label → **Go** |
+Pip samples direction using the existing Windows hit-test worker. The frontend receives coarse directions. Pip does not read window titles, take screenshots, listen to the microphone or run an AI model. No additional runtime dependency is required.
 
-VEYL runs one countdown at a time. Starting a quick timer replaces the current session. A chime marks the end. When the notch is collapsed, a brief alert also appears. Choose the next session when you are ready.
-
-Open **Instant Scratchpad** to jot down a link or a few lines while you work. The note saves locally after you stop typing. **Copy** puts the text on the clipboard and **Clear** empties the note.
-
-## Today and reminders
-
-- **Set a reminder for today.** In **Today & Calendar**, click **+**, enter a title and time, then select **Set**. Leave VEYL running to receive the alert.
-- **Connect a calendar.** In **Settings → Profile & Calendar**, paste a private HTTPS `.ics` feed URL and click **Sync**. The next event appears in Today. Changes to the calendar belong in your calendar app.
-- **Choose recurring prompts.** In **Settings → Daily Routines**, switch individual meal and break reminders on or off. Each row shows its time window.
-- **See Windows alerts.** Open **Settings → Gaming & Boot → Windows Privacy** to review notification access. Only notifications available to VEYL through Windows can appear.
-
-## Files and clipboard
-
-<p align="center">
-  <img src="docs/images/shelf.png" width="628" alt="File Shelf with sample image and folder tiles, the clipboard switch and Clear all" />
-</p>
-
-Drag files from Explorer onto the notch. VEYL opens the **Shelf** and keeps references to the originals. Hover over a tile for actions such as **Open in Folder**, **Copy Image to Clipboard** and **Quick Compress**. Available actions depend on the file type.
-
-> [!WARNING]
-> **Use Clear all in Files to empty the shelf without deleting your files.** The individual × button behaves differently across builds. The v0.1.0 release notes describe removing a tile. In the public [source](src/app.js), × requests deletion to the Recycle Bin and **Shift + ×** requests permanent deletion of the original file or folder.
-
-Select the clipboard icon at the top of the Shelf to see recently copied text. Click a snippet to copy it again, then paste it into the destination app with <kbd>Ctrl</kbd> + <kbd>V</kbd>.
-
-## File converter
-
-<p align="center">
-  <img src="docs/images/converter.png" width="628" alt="File Converter with the VEYL logo queued for WebP conversion, resize options and output destination" />
-</p>
-
-**Example — make a smaller copy of a screenshot**
-
-1. Open **File Converter** before dragging the screenshot onto the panel. This routes the file to the conversion queue instead of the Shelf.
-2. Select **WEBP** and **50% scale** to halve both dimensions. For a JPEG with adjustable quality, choose **JPG**.
-3. Choose **Same folder** or **Desktop**, then click **Convert**. For a file named `capture.png`, the WebP output is `capture_converted.webp` in the source build.
-
-You can queue several files together. JPG, PNG and WebP are image outputs. **PDF** creates a separate single-page document for each image. **MP4** needs an FFmpeg installation with `libx264` available on the Windows PATH.
-
-The source build reuses output names. Rename a previous conversion before repeating it if you need to keep both copies.
-
-## System activity
-
-<p align="center">
-  <img src="docs/images/activity.png" width="628" alt="Activity showing example CPU, memory and GPU usage with a list of four processes" />
-</p>
-
-Open **Activity** to see CPU load, memory use and the busiest processes. The panel refreshes about every 1.5 seconds while open. The values above are preview data, not performance benchmarks.
-
-GPU usage and temperature in this source revision use NVIDIA NVML. On AMD or Intel systems, **N/A** can be expected. CPU temperature also depends on the sensors Windows exposes.
-
-When a supported Bluetooth device reports its battery level, VEYL can show the percentage and alert you at 20% or below.
-
-## Customize VEYL
-
-Open the gear at the end of the dock or choose **Settings** from the system tray.
-
-| Panel | Options |
-| --- | --- |
-| **Appearance** | Choose **Classic** for a notch flush with the screen edge or **Floating** for a detached pill. Toggle Liquid Glass and Album Color Gradient independently. |
-| **Material & Display** under Appearance | Adjust scale from 85% to 120% and select the monitor that should host VEYL. |
-| **Profile & Calendar** | Edit the display name, turn lyric lookup on or off and manage the calendar feed. |
-| **Daily Routines** | Enable only the reminders you want. |
-| **Gaming & Boot** | Set fullscreen auto-hide, logon startup, notification access and update checks. |
-
-### Updates and removal
-
-Use [GitHub Releases](https://github.com/rahulchauds001-ux/veyl/releases) to compare versions and read what changed. In builds with an update repository field, enter `rahulchauds001-ux/veyl` and select **Check**. **Install** downloads and launches the offered installer. If the version numbers differ between the app and the release page, check the release notes manually.
-
-For the v0.1.0 installer, go to **Windows Settings → Apps → Installed apps → VEYL → Uninstall**. Copy any notes you want to keep before choosing data cleanup.
-
-## Data and privacy
-
-| Feature | What happens in the public source |
-| --- | --- |
-| Profile, scratchpad and reminders | Stored in readable JSON at `%APPDATA%\VEYL\config.json`. The file can also contain a private calendar URL. Keep it out of bug reports. |
-| Clipboard | VEYL reads copied text in the background and keeps up to 15 distinct entries in memory. Clearing the displayed list does not erase the native cache. Quit VEYL to end the session. |
-| Music and lyrics | Playback controls use Windows media sessions. When lyrics are enabled, track and artist information can be sent to LRCLIB. |
-| Calendar | VEYL retrieves events from the feed URL you supply. Treat the URL like a private link. |
-| File conversion | Image processing runs locally in Rust. MP4 conversion invokes the local FFmpeg executable. |
-| Update checks | VEYL queries the configured GitHub repository for its latest release. |
-
-## Troubleshooting
-
-<details>
-<summary><strong>The notch is missing or appears on the wrong display</strong></summary>
-
-Choose **Show / Hide VEYL** from the tray. Leave fullscreen mode, then check **Appearance → Display Monitor** and **Gaming & Boot → Auto-Hide in Fullscreen Games**. If the panel is visible but collapsed, press <kbd>Alt</kbd> + <kbd>N</kbd>.
-
-</details>
-
-<details>
-<summary><strong>Music controls work but the lyrics are empty</strong></summary>
-
-Enable **Synced Line-by-Line Lyrics** in **Profile & Calendar**. Start another track to trigger a fresh lookup. Confirm that the player supplies the title and artist and that LRCLIB is reachable.
-
-</details>
-
-<details>
-<summary><strong>A file lands on the Shelf or a conversion fails</strong></summary>
-
-Open **File Converter** first and drag the original file from Explorer again. Check that the destination is writable. For MP4, run <code>ffmpeg -version</code> in a new terminal and restart VEYL after updating PATH.
-
-</details>
-
-<details>
-<summary><strong>I see sample tracks or files when I open index.html</strong></summary>
-
-The standalone frontend uses a built-in demo. Launch the installed Windows app or run the Tauri development build to connect to real media sessions, devices and files.
-
-</details>
+## Features
+- **Click-through and spring motion**: Smooth hover expand/collapse without window resize flicker.
+- **Music & Live Lyrics**: Native Windows SMTC media controls, album-art ambient glow, synced lyrics, beat-reactive EQ, 1-click Audio Output Switcher & Per-App Volume Mixer.
+- **Instant Scratchpad**: Auto-saved quick notes directly in the notch.
+- **Focus & Quick Timers**: 25m/5m Pomodoro + 1-click 5m/10m/15m/Custom countdown timers with soft chime alerts.
+- **File Shelf & Batch Converter**: Drag-and-drop shelf with 1-click Copy Image to Clipboard, Quick Compress, Open in Folder, Recycle Bin delete, and built-in image/PDF converter.
+- **System Activity & Bluetooth HUD**: Live CPU/RAM and supported NVIDIA GPU stats, Bluetooth battery levels, Windows notifications, global hotkeys (`Alt+N`, `Alt+M`), and GitHub Auto-Updater.
 
 ## Build on Windows
 
-The frontend uses plain HTML, CSS and JavaScript. The desktop host uses Rust and Tauri 2. Install Git, the Rust MSVC toolchain, Visual Studio Build Tools with **Desktop development with C++** and a Windows SDK, and the WebView2 Runtime.
+Use the x64 MSVC Rust toolchain, Visual Studio C++ build tools, the Windows SDK and Tauri CLI v2. The dark setup and app require the Microsoft Edge WebView2 Runtime.
 
-Run these commands in PowerShell from a development folder.
+1. Double-click **`build-dark-setup.bat`** to compile the single-file dark installer **`VEYL-Setup-v5.0.3.exe`**.
+2. Or double-click **`build-windows.bat`** for the standard NSIS installer.
 
-```powershell
-git clone https://github.com/rahulchauds001-ux/veyl.git
-cd veyl
-cargo install tauri-cli --version "^2" --locked
-cargo tauri dev
-```
+The installer creates a separate profile under each Windows account. To reset an existing profile during installation, select **Start fresh**. This archives the configuration in the same account's VEYL folder. Leave it unchecked for a normal upgrade. The backup contains the previous notes and settings.
 
-To preview just the interface, open [src/index.html](src/index.html) from a local checkout in a browser. [The bridge](src/bridge.js) supplies sample data when Tauri is unavailable. All screenshots in this guide were captured this way.
+## Alternate Windows GNU build
 
-### Package an installer
+Run `bash scripts/build-gnu.sh` on a host with Rust's Windows GNU target, MinGW-w64 and NSIS 3. This route packages the x64 WebView2 loader beside the custom dark installer in a single setup EXE in `dist`. The loader also installs next to the app. The Windows MSVC route uses the standard static loader.
 
-Quit VEYL and save your work first. Both build scripts stop running instances of `veyl.exe`. Run one script from the repository root.
+## Pip interaction tests
 
-| Command | Output |
-| --- | --- |
-| `.\build-windows.bat` | Standard Tauri bundles under `src-tauri\target\release\bundle\` and the executable at `src-tauri\target\release\veyl.exe` |
-| `.\build-dark-setup.bat` | Builds the app, embeds it in the custom installer and copies `VEYL-Setup-v8.0.exe` to the repository root |
-
-### Where the code lives
-
-| Area | Starting points |
-| --- | --- |
-| Layout and animation | [Markup](src/index.html) · [Styles](src/styles.css) · [Interaction logic](src/app.js) |
-| Desktop integration | [Native commands and event handlers](src-tauri/src/lib.rs) · [Hotkeys](src-tauri/src/hotkeys.rs) · [Preferences](src-tauri/src/config.rs) |
-| Playback and sound | [Media sessions and lyrics](src-tauri/src/media.rs) · [Output devices](src-tauri/src/audio_devices.rs) · [App mixer](src-tauri/src/audio_mixer.rs) |
-| Utilities | [File operations](src-tauri/src/files.rs) · [System activity](src-tauri/src/stats.rs) · [Bluetooth](src-tauri/src/bluetooth.rs) · [Updates](src-tauri/src/updater.rs) |
-| Setup | [Custom installer](installer-app/) · [Startup scripts](scripts/) · [Tauri configuration](src-tauri/tauri.conf.json) |
-
-## Feedback
-
-If VEYL has earned a spot on your desktop, **[star the repository](https://github.com/rahulchauds001-ux/veyl)** so you can find it again. To hear about new builds, choose **Watch → Custom → Releases** on GitHub.
-
-[Report an issue](https://github.com/rahulchauds001-ux/veyl/issues/new) with your Windows version, VEYL version, installation method and the steps that reproduce the problem. For layout issues, include display scaling and monitor count. For media issues, include the player name. Remove personal information from screenshots and logs before posting.
+For development only, install Python Playwright and its Chromium browser, then run `python tests/pip_smoke.py`. Set `CHROMIUM` to use an existing Chromium executable. The suite exercises the shipped UI offline with simulated Tauri events. The mock is outside the bundled web assets. See BUILD-AUDIT.md for test coverage and Windows checks still needed.

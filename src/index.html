@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VEYL</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="island.css" />
+  <link rel="stylesheet" href="v5.css" />
 </head>
 <body>
   <div class="notch-stage">
@@ -29,8 +31,19 @@
       </button>
 
       <div class="notch-inner">
-        <!-- 1. Compact Idle Pill -->
-        <div class="compact-bar" title="Hover to expand">
+        <button type="button" id="pip" aria-label="Pip companion. Tap to interact, hold for a shortcut, right-click to toggle watching." hidden>
+          <canvas width="112" height="112" aria-hidden="true"></canvas>
+        </button>
+        <button id="shieldExit" type="button" hidden>Privacy on · Reveal</button>
+        <div id="peekPanel" role="group" aria-label="Quick controls" inert>
+          <div class="peekSummary"><div><div id="peekName"></div><div id="peekDetail"></div></div>
+            <button id="peekSwap" title="Switch activity"></button>
+          </div>
+          <div class="peekRow">
+            <button id="peekOne"></button><button id="peekTwo"></button><button id="peekFull"></button>
+          </div>
+        </div>
+        <div class="compact-bar" role="button" tabindex="0" aria-label="Open VEYL">
           <div class="compact-left">
             <div id="compactArt" class="mini-art"></div>
             <svg id="compactPomoRing" class="pomo-ring-svg" viewBox="0 0 18 18" title="Focus timer status">
@@ -39,8 +52,9 @@
             </svg>
           </div>
           <div id="compactTime" class="compact-time">08:45</div>
-          <div class="compact-right">
-            <div id="compactEq" class="eq-bars">
+          <div id="glance" hidden><span id="glanceName"></span><b id="glanceValue"></b></div>
+          <div class="compact-right"><span id="glanceExtra" hidden></span>
+            <div id="compactEq" class="eq-bars paused">
               <span></span><span></span><span></span><span></span><span></span>
             </div>
           </div>
@@ -53,7 +67,7 @@
               <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
             </div>
             <div>
-              <div id="toastTitle" class="toast-title">Good morning, Rahul Chaudhary</div>
+              <div id="toastTitle" class="toast-title">Good morning</div>
               <div id="toastSub" class="toast-sub">Ready for the day</div>
             </div>
           </div>
@@ -62,8 +76,12 @@
 
         <!-- 3. Expanded Multi-Module Dashboard -->
         <div class="expanded-view">
+          <div class="workCard" id="workCard" role="group" aria-label="Activity detail" hidden>
+            <header><strong id="workTitle"></strong><button id="workClose" title="Close detail" aria-label="Close detail">×</button></header>
+            <div id="workBody"></div>
+          </div>
           <div class="exp-top">
-            <div id="expLeftLabel" class="exp-top-left"><span>Rahul</span></div>
+            <div id="expLeftLabel" class="exp-top-left"><span>VEYL</span></div>
             <div class="exp-top-center">
               <button id="btnStatusRing" class="status-ring-btn" title="Open Focus Timer">
                 <svg class="pomo-ring-svg" viewBox="0 0 18 18">
@@ -71,12 +89,29 @@
                   <circle id="expPomoArc" class="pomo-ring-fg" cx="9" cy="9" r="6.5" stroke-dasharray="40.84" stroke-dashoffset="0"></circle>
                 </svg>
               </button>
+              <button id="cmdOpen" aria-label="Open commands" title="Commands · Ctrl+K" aria-expanded="false" aria-controls="cmdPanel">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15.2 15.2 5.4 5.4"/></svg>Commands
+              </button>
               <span id="expDateTime">Tue 15 Dec  08:45</span>
             </div>
-            <div id="expRightSlot" class="exp-top-right">
-              <div id="expEq" class="eq-bars">
-                <span></span><span></span><span></span><span></span><span></span>
+            <div class="exp-top-right" style="display:flex;align-items:center;gap:5px;">
+              <div class="exp-quick-actions">
+                <button id="btnDndToggle" class="top-dnd-pill" title="Do Not Disturb — silence popups & queue into Inbox">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                  <span id="dndPillLabel">DND</span>
+                </button>
+                <button id="shieldToggle" class="top-mini-btn" title="Privacy shield · Hide VEYL content"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6q1 6 8 9 7-3 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></button>
+                <button id="btnKeepAwake" class="top-mini-btn" title="Keep Awake (prevent PC sleep)">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+                </button>
+                <button id="btnQuickMutePause" class="top-mini-btn" title="Quick Mute & Pause (Alt+B)">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+                </button>
+                <button id="btnPinNotch" class="top-mini-btn" title="Pin notch open (for drag & drop)">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
+                </button>
               </div>
+              <div id="expRightSlot" style="display:flex;align-items:center;"></div>
             </div>
           </div>
 
@@ -86,14 +121,20 @@
               <div class="music-hero-row">
                 <div id="albumCover" class="album-art"></div>
                 <div class="track-info">
-                  <div id="trackTitle" class="track-title">Paper Sky</div>
-                  <div id="trackArtist" class="track-sub">Lumen Coast - Summer Tapes</div>
+                  <div class="track-title-row">
+                    <div id="trackTitle" class="track-title">Nothing playing</div>
+                    <div id="expEq" class="eq-bars music-title-eq paused idle-hidden" aria-hidden="true">
+                      <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                  </div>
+                  <div id="trackArtist" class="track-sub">Start playback in a media app</div>
+                  <button id="nowLine" hidden title="Open lyrics"></button>
                 </div>
               </div>
               <div class="scrubber-row">
-                <span id="timeElapsed">1:14</span>
+                <span id="timeElapsed">0:00</span>
                 <div id="scrubTrack" class="scrub-track clickable" title="Click to seek"><div id="progressFill" class="scrub-fill"></div></div>
-                <span id="timeRemaining">-2:29</span>
+                <span id="timeRemaining">--:--</span>
               </div>
               <div class="transport-row">
                 <div style="display:flex;align-items:center;gap:6px;">
@@ -116,12 +157,15 @@
                   </button>
                 </div>
                 <div style="display:flex;align-items:center;gap:4px;position:relative;">
+                  <button id="btnAppMixer" class="icon-btn" title="Per-App Volume Mixer">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                  </button>
                   <button id="btnAudioOut" class="icon-btn" title="Switch Audio Output (Headphones / Speakers)">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
                   </button>
                   <div id="audioOutMenu" class="audio-out-menu"></div>
                   <div id="volControl" class="vol-wrap" title="Hover or scroll for volume · click icon to mute">
-                    <input id="volSlider" class="vol-range" type="range" min="0" max="100" value="72" />
+                    <input id="volSlider" aria-label="System volume" class="vol-range" type="range" min="0" max="100" value="72" />
                     <button id="btnSpeakerMute" class="icon-btn" style="padding:0;" title="Mute / Unmute">
                       <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
                     </button>
@@ -138,38 +182,81 @@
                 <div class="music-hero-row" style="gap:11px;">
                   <div id="albumCoverLyrics" class="album-art"></div>
                   <div class="track-info">
-                    <div id="trackTitleLyrics" class="track-title" style="font-size:13.5px;">Paper Sky</div>
-                    <div id="trackArtistLyrics" class="track-sub" style="font-size:11px;">Lumen Coast</div>
+                    <div class="track-title-row">
+                      <div id="trackTitleLyrics" class="track-title" style="font-size:13.5px;">Nothing playing</div>
+                      <div id="lyricsEq" class="eq-bars mini-lyrics-eq paused idle-hidden" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span>
+                      </div>
+                    </div>
+                    <div id="trackArtistLyrics" class="track-sub" style="font-size:11px;">Start playback in a media app</div>
                   </div>
                 </div>
                 <div class="scrubber-row">
-                  <span id="timeElapsedLyrics">1:14</span>
+                  <span id="timeElapsedLyrics">0:00</span>
                   <div id="scrubTrackLyrics" class="scrub-track clickable" title="Click to seek"><div id="progressFillLyrics" class="scrub-fill"></div></div>
-                  <span id="timeRemainingLyrics">-2:29</span>
+                  <span id="timeRemainingLyrics">--:--</span>
                 </div>
                 <div class="transport-center" style="justify-content:center;gap:20px;">
-                  <button id="btnPrev2" class="icon-btn"><svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path></svg></button>
+                  <button id="btnPrev2" title="Previous track" class="icon-btn"><svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"></path></svg></button>
                   <button id="btnPlayPause2" class="icon-btn play-main"><svg class="icon icon-lg icon-fill" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></button>
-                  <button id="btnNext2" class="icon-btn"><svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path></svg></button>
+                  <button id="btnNext2" title="Next track" class="icon-btn"><svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"></path></svg></button>
                 </div>
               </div>
-              <div id="lyricsBox" class="lyrics-stream"></div>
+              <div class="lyric-pane">
+                <div class="lyric-tools">
+                  <button id="followLine" class="text-tool" disabled>Lyrics</button>
+                  <button id="lyricSize" class="text-tool" title="Change lyric size" aria-label="Change lyric size">Aa</button>
+                </div>
+                <div id="lyricsBox" class="lyrics-stream" tabindex="0" aria-label="Song lyrics"></div>
+              </div>
             </div>
           </div>
 
           <!-- TAB 3: Today, at a glance (Nusa 1.2 + ICS Sync) -->
           <div id="tab-today" class="tab-panel">
             <div class="today-grid">
-              <div id="notifList" class="notif-stack"></div>
+              <div id="notifWrap" class="notif-wrap">
+                <div class="notif-bar-head">
+                  <span class="notif-bar-title">Inbox</span>
+                  <div style="display:flex;gap:4px;align-items:center;">
+                    <button id="btnInboxUndo" class="notes-mini-btn" hidden title="Restore cleared notifications">Undo</button>
+                    <button id="btnInboxClear" class="notes-mini-btn" title="Clear all notifications">Clear</button>
+                  </div>
+                </div>
+                <div id="notifList" class="notif-stack"></div>
+                <div id="notifDetailCard" class="notif-detail-card" style="display:none;">
+                  <div class="notif-detail-head">
+                    <span id="notifDetailApp" class="notif-app">App</span>
+                    <span id="notifDetailTime" class="notif-age">now</span>
+                  </div>
+                  <div id="notifDetailMsg" class="notif-detail-msg"></div>
+                  <div id="notifQuickReplyRow" class="notif-reply-row">
+                    <input id="notifReplyInput" class="clean-input" placeholder="Quick reply (WhatsApp / clipboard)…" style="flex:1;" />
+                    <button id="btnNotifSendReply" class="clean-btn">Reply</button>
+                    <button id="btnNotifReplyLater" class="notes-mini-btn" title="Remind me in 15 min">15m</button>
+                  </div>
+                  <div class="notif-detail-actions">
+                    <button id="btnNotifBack" class="notes-mini-btn">Back</button>
+                    <button id="btnNotifDismiss" class="notes-mini-btn">Dismiss</button>
+                    <button id="btnNotifClearAll" class="notes-mini-btn danger">Clear All</button>
+                  </div>
+                </div>
+              </div>
               <div class="cal-col">
-                <div id="weekStrip" class="week-row"></div>
+                <div class="cal-strip-nav">
+                  <button id="btnCalPrev" class="cal-nav-btn" title="Previous days" aria-label="Previous days">‹</button>
+                  <button id="btnCalToday" class="cal-today-pill" title="Jump to today">Today</button>
+                  <button id="btnCalManage" class="cal-today-pill" title="Manage & edit reminders">Edit</button>
+                  <button id="btnCalNext" class="cal-nav-btn" title="Next days" aria-label="Next days">›</button>
+                </div>
+                <div id="weekStrip" class="week-row dynamic-strip" title="Drag left/right or scroll to browse dates"></div>
                 <div>
                   <div class="tasks-pill">
                     <div class="tasks-left">
                       <div class="task-dot"></div>
                       <div style="min-width:0;">
-                        <div id="taskCount" class="task-count">3 tasks today</div>
-                        <div id="taskNext" class="task-next">Next: Weekly sync, 11:00</div>
+                        <div id="taskCount" class="task-count">0 items today</div>
+                        <div id="taskNext" title="Review upcoming event" role="button" tabindex="0" class="task-next">All clear</div>
                       </div>
                     </div>
                     <button id="btnToggleAlertDrawer" class="add-rem-btn" title="Add episode or event alert">
@@ -177,8 +264,22 @@
                     </button>
                   </div>
                   <div id="alertDrawer" class="alert-drawer">
-                    <input id="alertTitleInput" class="clean-input" style="flex:1" placeholder="Episode / event..." />
-                    <input id="alertTimeInput" class="clean-input" type="time" value="21:00" style="width:72px" />
+                    <input id="alertTitleInput" maxlength="120" class="clean-input" style="flex:1;min-width:74px;" placeholder="Reminder / Birthday title" />
+                    <input id="alertDateInput" class="clean-input" type="date" style="width:94px;" />
+                    <input id="alertTimeInput" class="clean-input" type="time" value="21:00" style="width:68px;" />
+                    <select id="alertCatInput" class="clean-input" title="Category" style="width:72px;">
+                      <option value="custom">Event</option>
+                      <option value="birthday">Birthday</option>
+                      <option value="anniversary">Anniv.</option>
+                      <option value="meeting">Meeting</option>
+                    </select>
+                    <select id="alertRepeatInput" class="clean-input" title="Repeat" style="width:68px;">
+                      <option value="none">Once</option>
+                      <option value="daily">Daily</option>
+                      <option value="weekly">Weekly</option>
+                      <option value="monthly">Monthly</option>
+                      <option value="yearly">Yearly</option>
+                    </select>
                     <button id="btnAddAlert" class="clean-btn">Set</button>
                   </div>
                 </div>
@@ -190,13 +291,12 @@
           <div id="tab-focus" class="tab-panel">
             <div class="focus-panel">
               <div class="focus-left">
-                <svg class="focus-ring-lg" viewBox="0 0 64 64">
+                <div class="timer-dial"><svg class="focus-ring-lg" viewBox="0 0 64 64">
                   <circle class="ring-bg" cx="32" cy="32" r="27" stroke-width="4"></circle>
                   <circle id="focusRingLg" class="ring-fg" cx="32" cy="32" r="27" stroke="#30d158" stroke-width="4" stroke-dasharray="169.65" stroke-dashoffset="0"></circle>
-                </svg>
+                </svg><div id="pomoTimerText" class="focus-digits">25:00</div></div>
                 <div>
-                  <div id="pomoModeLabel" class="metric-label">Focus Session</div>
-                  <div id="pomoTimerText" class="focus-digits">25:00</div>
+                  <div id="pomoModeLabel" class="metric-label">Focus session</div>
                   <div id="pomoSubLabel" class="metric-sub">Deep work · status ring synced</div>
                 </div>
               </div>
@@ -229,12 +329,16 @@
             <div class="notes-panel">
               <div class="notes-head">
                 <span id="notesStatus" class="notes-status">Auto-saved</span>
+                <button id="mathPreviewPill" class="math-pill" style="display:none;" title="Click to copy answer"></button>
                 <div class="notes-actions">
                   <button id="btnCopyNotes" class="notes-mini-btn" title="Copy all notes">Copy</button>
                   <button id="btnClearNotes" class="notes-mini-btn danger" title="Clear scratchpad">Clear</button>
                 </div>
               </div>
-              <textarea id="scratchpadInput" class="scratchpad-area" spellcheck="false" placeholder="Jot down quick notes, links, numbers, or to-dos... auto-saves instantly."></textarea>
+              <div class="notes-split">
+                <textarea id="scratchpadInput" class="scratchpad-area" spellcheck="false" placeholder="Quick notes, links, =2450*3 math... select text & drag onto a folder card."></textarea>
+                <div id="noteFoldersRail" class="note-folders-rail" aria-label="Note folders"></div>
+              </div>
             </div>
           </div>
 
@@ -245,34 +349,34 @@
                 <div class="metric-box">
                   <div>
                     <div class="metric-label">CPU</div>
-                    <div id="cpuVal" class="metric-num">16%</div>
-                    <div id="cpuTemp" class="metric-sub">48°C</div>
+                    <div id="cpuVal" class="metric-num">—</div>
+                    <div id="cpuTemp" class="metric-sub">—</div>
                   </div>
                   <svg class="ring-svg" viewBox="0 0 36 36">
                     <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
-                    <circle id="cpuRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#0a84ff" stroke-dasharray="94.25" stroke-dashoffset="79"></circle>
+                    <circle id="cpuRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#0a84ff" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
                   </svg>
                 </div>
                 <div class="metric-box">
                   <div>
                     <div class="metric-label">RAM</div>
-                    <div id="ramVal" class="metric-num">9.2 GB</div>
-                    <div id="ramSub" class="metric-sub">of 16 GB</div>
+                    <div id="ramVal" class="metric-num">—</div>
+                    <div id="ramSub" class="metric-sub">—</div>
                   </div>
                   <svg class="ring-svg" viewBox="0 0 36 36">
                     <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
-                    <circle id="ramRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#30d158" stroke-dasharray="94.25" stroke-dashoffset="40"></circle>
+                    <circle id="ramRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#30d158" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
                   </svg>
                 </div>
                 <div class="metric-box">
                   <div>
                     <div class="metric-label">GPU</div>
-                    <div id="gpuVal" class="metric-num">21%</div>
-                    <div id="gpuTemp" class="metric-sub">44°C</div>
+                    <div id="gpuVal" class="metric-num">—</div>
+                    <div id="gpuTemp" class="metric-sub">—</div>
                   </div>
                   <svg class="ring-svg" viewBox="0 0 36 36">
                     <circle class="ring-bg" cx="18" cy="18" r="15"></circle>
-                    <circle id="gpuRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#bf5af2" stroke-dasharray="94.25" stroke-dashoffset="74"></circle>
+                    <circle id="gpuRing" class="ring-fg" cx="18" cy="18" r="15" stroke="#bf5af2" stroke-dasharray="94.25" stroke-dashoffset="94.25"></circle>
                   </svg>
                 </div>
               </div>
@@ -283,10 +387,35 @@
 
           <!-- TAB 6: Shelf & Live Clipboard (Exact Nusa 1.2) -->
           <div id="tab-files" class="tab-panel">
-            <div class="shelf-full">
+            <div class="shelf-full" style="position:relative;">
+              <div id="qrShareOverlay" class="qr-share-overlay" style="display:none;">
+                <div id="qrSvgBox" class="qr-svg-box"></div>
+                <div class="qr-meta-col">
+                  <div id="qrFileName" class="qr-file-name">File</div>
+                  <div id="qrCountdown"></div><div id="qrUrlText" class="qr-url-text">Scan with phone camera (same Wi-Fi)</div>
+                  <div style="display:flex;gap:6px;margin-top:6px;">
+                    <button id="btnCopyQrUrl" class="notes-mini-btn">Copy Link</button>
+                    <button id="btnCloseQr" class="notes-mini-btn danger">Stop Share</button>
+                  </div>
+                </div>
+              </div>
+              <div id="clipFilters" hidden>
+                <button data-filter="all" class="clear-pill active">All</button>
+                <button data-filter="text" class="clear-pill">Text</button>
+                <button data-filter="link" class="clear-pill">Links</button>
+                <button data-filter="color" class="clear-pill">Colors</button>
+              </div>
               <div id="shelfZone" class="shelf-drop-area"></div>
               <div class="shelf-bottom-bar">
-                <button id="btnClearShelf" class="clear-pill">Clear all</button>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  <button id="btnShelfFiles" class="clear-pill active">Files</button>
+                  <button id="btnShelfClip" class="clear-pill">Clipboard</button>
+                  <button class="clear-pill" id="collections" title="Session file groups">Groups</button><button id="btnAddShelfFile" class="clear-pill" title="Browse & add files to Shelf">+ Add</button>
+                  <button id="btnQuickPhoneQr" class="clear-pill qr-quick-btn" title="Pick any file to send to your phone via Wi-Fi QR">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" style="width:11px;height:11px;vertical-align:-1px;margin-right:3px;"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="3" height="3"></rect><line x1="21" y1="14" x2="21" y2="21"></line><line x1="14" y1="21" x2="21" y2="21"></line></svg>Phone QR
+                  </button>
+                </div>
+                <button id="btnClearShelf" class="clear-pill">Clear</button>
               </div>
             </div>
           </div>
@@ -297,17 +426,21 @@
               <div class="conv-drop-col">
                 <div class="conv-col-head">
                   <span>Files</span>
-                  <button id="btnPickConvFile" style="background:none;border:none;color:var(--text-2);cursor:pointer;font-size:13px;" title="Add files">+</button>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button id="openHistory" class="smallLink" hidden>Results</button><button id="btnClearConv" style="background:none;border:none;color:var(--text-3);cursor:pointer;font-size:12px;display:none;" title="Clear queue">&times;</button>
+                    <button id="btnPickConvFile" style="background:none;border:none;color:var(--text-2);cursor:pointer;font-size:14px;" title="Add files">+</button>
+                  </div>
                 </div>
                 <input id="convFileInput" type="file" multiple style="display:none" />
-                <div id="convDropzone" class="conv-dropzone">
+                <div id="convDropzone" class="conv-dropzone" tabindex="0" role="button" aria-label="Add files for conversion">
                   <svg class="icon icon-lg" viewBox="0 0 24 24" style="opacity:0.65"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                   <span id="convDropLabel">Drop files or click to add</span>
+                  <div id="convQueueList" class="conv-queue-list"></div>
                 </div>
               </div>
               <div class="conv-controls-col">
                 <div>
-                  <div class="conv-col-head" style="margin-bottom:5px;"><span>Format</span><span id="convStatus" style="color:var(--ios-blue);text-transform:none;letter-spacing:0;">Ready</span></div>
+                  <div class="conv-col-head" style="margin-bottom:5px;"><span>Format</span><span id="convStatus" role="status" style="color:var(--ios-blue);text-transform:none;letter-spacing:0;">Ready</span></div>
                   <div class="fmt-seg">
                     <button class="fmt-seg-btn" data-fmt="jpg">JPG</button>
                     <button class="fmt-seg-btn" data-fmt="png">PNG</button>
@@ -322,7 +455,7 @@
                     <input id="convQuality" class="quality-slider" type="range" min="30" max="100" value="80" />
                     <span id="convQualityPct" class="quality-pct">80%</span>
                   </div>
-                  <div class="conv-note">Batch ready · saved cleanly · never overwrites</div>
+                  <div class="conv-note">Save a copy in the selected location</div>
                 </div>
                 <div class="conv-footer">
                   <div style="display:flex;gap:6px;">
@@ -334,6 +467,7 @@
                       <option value="50%">50% scale</option>
                     </select>
                     <select id="convSaveTo" class="conv-select" title="Save to">
+                      <option value="ask" selected>Ask where to save...</option>
                       <option value="same">Same folder</option>
                       <option value="desktop">Desktop</option>
                     </select>
@@ -344,6 +478,16 @@
             </div>
           </div>
 
+          <section id="cmdPanel" hidden aria-label="VEYL commands">
+            <div class="cmd-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15.2 15.2 5.4 5.4"/></svg>
+              <input id="cmdQuery" role="combobox" aria-label="Search commands" aria-controls="cmdList" aria-autocomplete="list" aria-expanded="true" placeholder="Search apps, settings or type a command…" maxlength="220" spellcheck="false" autocomplete="off" />
+              <button id="cmdClose" title="Close commands" aria-label="Close commands">Esc</button>
+            </div>
+            <div id="cmdList" role="listbox" aria-label="Results"></div>
+            <footer><span id="cmdInfo" role="status"></span><span id="cmdHint"></span></footer>
+          </section>
+          <div id="inlineFeedback" role="status" hidden></div>
           <!-- Minimal Monochrome Icon-Only Bottom Dock -->
           <div class="mini-dock">
             <button class="dock-icon-btn active" data-tab="music" title="Music">
@@ -377,17 +521,34 @@
           </div>
         </div>
       </div>
+      <div id="usbPillBar" class="usb-pill-bar" style="display:none;"></div>
+      <div id="downloadHairline" class="dl-hairline" title="Active Download"></div>
     </div>
+
+    <!-- VEYL 5.0 Glance & Canvas Interactive Panel -->
+    <aside id="glanceCard" class="glance-card" hidden role="region" aria-label="VEYL Glance">
+      <div class="glance-head">
+        <div class="glance-badge"><span class="glance-dot"></span><strong id="glanceTitle">VEYL Glance</strong></div>
+        <div class="glance-actions">
+          <button id="btnGlancePrev" class="glance-mini" hidden title="Previous answer">‹</button>
+          <button id="btnGlanceNext" class="glance-mini" hidden title="Next answer">›</button>
+          <button id="btnGlanceSize" class="glance-mini" title="Switch Whisper / Glance / Canvas size">Glance</button>
+          <button id="btnGlanceCopy" class="glance-mini" title="Copy answer">Copy</button>
+          <button id="btnGlancePin" class="glance-mini" title="Pin card">Pin</button>
+          <button id="btnGlanceClose" class="glance-mini danger" title="Close">×</button>
+        </div>
+      </div>
+      <div id="glanceBody" class="glance-body"></div>
+      <div id="glanceFooter" class="glance-footer" hidden></div>
+    </aside>
   </div>
 
-  <!-- Nusa 1.2 Authentic Settings Window (v4.0) -->
+  <!-- VEYL settings -->
   <div id="settingsBackdrop" class="settings-backdrop">
-    <div class="settings-win">
+    <div class="settings-win" role="dialog" aria-modal="true" aria-label="VEYL settings">
       <div class="settings-nav">
-        <div class="traffic-lights">
-          <span id="btnCloseSettings" class="tl-red" title="Close"></span>
-          <span class="tl-yel"></span>
-          <span class="tl-grn"></span>
+        <div class="settings-heading"><strong>VEYL 5.0.3</strong>
+          <button id="btnCloseSettings" title="Close settings" aria-label="Close settings">×</button>
         </div>
         <button class="nav-item active" data-sec="appearance">
           <span class="nav-sq" style="background:#5e5ce6"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"></rect></svg></span>
@@ -401,9 +562,17 @@
           <span class="nav-sq" style="background:#30b0c7"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg></span>
           Daily Routines
         </button>
+        <button class="nav-item" data-sec="pilot">
+          <span class="nav-sq" style="background:#0a84ff"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 6h16M4 18h16M8 6v6h8v6"></path><circle cx="8" cy="6" r="2.5" fill="#0a84ff"></circle><circle cx="16" cy="18" r="2.5" fill="#0a84ff"></circle></svg></span>
+          VEYL Pilot
+        </button>
         <button class="nav-item" data-sec="gaming">
           <span class="nav-sq" style="background:#30d158"><svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
           Gaming &amp; Boot
+        </button>
+        <button class="nav-item" data-sec="updates">
+          <span class="nav-sq" style="background:#527bea"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 .4 7M20 3v5h-5M12 8v8m-3-3 3 3 3-3"/></svg></span>
+          Updates
         </button>
       </div>
 
@@ -412,19 +581,66 @@
           <div class="pane-title">Appearance</div>
           <div class="micro-label">Notch Style</div>
           <div class="style-grid">
-            <div class="style-opt selected" data-style="classic">
+            <div tabindex="0" role="button" class="style-opt selected" data-style="classic">
               <div class="style-thumb classic"></div>
               <div class="style-cap">Classic</div>
             </div>
-            <div class="style-opt" data-style="floating">
+            <div tabindex="0" role="button" class="style-opt" data-style="floating">
               <div class="style-thumb floating"></div>
               <div class="style-cap">Floating</div>
             </div>
           </div>
-          <div class="micro-label">Material &amp; Display</div>
+          <div class="micro-label">Island controls</div>
+          <label class="pref-row"><span>On hover</span><select class="conv-select" id="hoverMode"><option value="peek">Quick peek</option><option value="full">Full dashboard</option><option value="click">Click only</option></select></label>
+          <label class="pref-row" id="motionRow">
+            <span>Dashboard hover<span class="pref-sub" style="display:block" id="motionHint"></span></span>
+            <select class="conv-select" id="islandMotion" aria-label="Dashboard hover animation">
+              <option value="smooth">Smooth</option><option value="system">Windows</option><option value="instant">Instant</option>
+            </select>
+          </label>
+          <div class="pref-sub">Alt+N opens VEYL. Use the shield before sharing your screen. Presentation mode can also hide VEYL.</div>
+          <div class="micro-label">Pip</div>
           <div class="pref-row">
-            <div><div>Liquid Glass</div><div class="pref-sub">Translucent optical frosted glass finish</div></div>
-            <input id="toggleGlass" type="checkbox" class="ios-switch" />
+            <div><div>Show Pip</div><div class="pref-sub">Tap for a smile. Hold for Focus, Music or Shelf.</div></div>
+            <input id="togglePip" aria-label="Show Pip" type="checkbox" class="ios-switch" />
+          </div>
+          <div class="pref-row">
+            <div><div>Follow cursor and windows</div><div class="pref-sub">Direction only. Right-click Pip to toggle Watch.</div></div>
+            <input id="togglePipFollow" aria-label="Follow cursor and windows" type="checkbox" class="ios-switch" />
+          </div>
+          <div class="pref-row pip-test">
+            <canvas id="pipMirror" height="112" width="112" aria-hidden="true"></canvas>
+            <div><label for="pipMotion">Eye motion</label><div id="pipSignal" class="pref-sub">Move your cursor to test</div></div>
+            <select id="pipMotion" class="conv-select"><option value="live">Live eyes</option><option value="system">Windows</option><option value="still">Still</option></select>
+          </div>
+          <div class="pref-row">
+            <div><div>Pip Interaction Sounds</div><div class="pref-sub">Subtle sounds when interacting with Pip</div></div>
+            <input id="togglePipSfx" type="checkbox" class="ios-switch" />
+          </div>
+          <div class="micro-label">Material &amp; Liquid Glass 2.0</div>
+          <div class="appearance-cards" id="appearanceCards">
+            <button type="button" class="app-mode-card" data-mode="oled"><strong>OLED Black</strong><small>Pure minimal contrast</small></button>
+            <button type="button" class="app-mode-card" data-mode="frosted"><strong>Frosted Glass</strong><small>Soft blur &amp; tint</small></button>
+            <button type="button" class="app-mode-card" data-mode="liquid"><strong>Liquid Glass</strong><small>Optical rim &amp; sheen</small></button>
+          </div>
+          <input id="toggleGlass" type="checkbox" hidden />
+          <div class="micro-label" style="margin-top:12px;">Gradient Studio · 20 Presets</div>
+          <div id="gradientStudioGrid" class="grad-grid"></div>
+          <div class="pref-row">
+            <div><div>Custom Gradient</div><div class="pref-sub">Pick two tones &amp; intensity</div></div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="gradCustomA" type="color" value="#0f172a" class="color-dot" title="Start color" />
+              <input id="gradCustomB" type="color" value="#1e3a8a" class="color-dot" title="End color" />
+              <input id="gradIntensity" type="range" min="0" max="100" value="55" style="width:72px;accent-color:#0a84ff;" title="Gradient intensity" />
+            </div>
+          </div>
+          <div class="pref-row">
+            <div><div>Wallpaper Adaptive Tint</div><div class="pref-sub">Sample dominant desktop wallpaper tone</div></div>
+            <input id="toggleWallpaperAdaptive" type="checkbox" class="ios-switch" />
+          </div>
+          <div class="pref-row">
+            <div><div>Glass Blur Depth</div><div class="pref-sub">Backdrop blur strength (<span id="glassBlurLabel">28px</span>)</div></div>
+            <input id="glassBlurSlider" type="range" min="10" max="48" value="28" style="width:110px;accent-color:#0a84ff;" />
           </div>
           <div class="pref-row">
             <div><div>Album Color Gradient</div><div class="pref-sub">Infuse notch with playing track colors</div></div>
@@ -442,12 +658,16 @@
 
         <div id="sec-general" class="settings-sec">
           <div class="pane-title">Profile &amp; Calendar</div>
-          <div class="pref-row">
-            <div><div>Display Name</div><div class="pref-sub">Greeting &amp; personal alert name</div></div>
-            <input id="inputUserName" class="clean-input" style="width:158px" value="Rahul Chaudhary" />
+          <div id="performanceRow" class="pref-row" style="display:none">
+            <div><div>Automatic performance</div><div class="pref-sub" id="performanceDetail"></div></div>
+            <strong id="performanceName"></strong>
           </div>
           <div class="pref-row">
-            <div><div>Synced Line-by-Line Lyrics</div><div class="pref-sub">Automatic LRC sync via LRCLIB</div></div>
+            <div><div>Display Name</div><div class="pref-sub">Greeting &amp; personal alert name</div></div>
+            <input id="inputUserName" maxlength="40" class="clean-input" style="width:158px" maxlength="40" autocomplete="off" />
+          </div>
+          <div class="pref-row">
+            <div><div>Synced Line-by-Line Lyrics</div><div class="pref-sub">Up to 24 recent tracks saved locally. Turn off to clear.</div></div>
             <input id="toggleLyrics" type="checkbox" class="ios-switch" checked />
           </div>
           <div class="pref-row" style="flex-direction:column;align-items:stretch;gap:6px;">
@@ -460,38 +680,116 @@
         </div>
 
         <div id="sec-routines" class="settings-sec">
-          <div class="pane-title">Daily Routines</div>
+          <div class="pane-title">Smart Routines &amp; Hydration</div>
+          <div class="pref-row">
+            <div>
+              <div>20-Minute Water Reminder</div>
+              <div class="pref-sub">Notifies every 20m of active screen time (pauses when idle)</div>
+            </div>
+            <input id="toggleWaterReminder" type="checkbox" class="ios-switch" />
+          </div>
           <div id="routineSettingsList"></div>
         </div>
 
         <div id="sec-gaming" class="settings-sec">
-          <div class="pane-title">System, Hotkeys &amp; Updates</div>
+          <div class="pane-title">Gaming &amp; Boot</div>
           <div class="pref-row">
             <div><div>Auto-Hide in Fullscreen Games</div><div class="pref-sub">Pauses overlay automatically during fullscreen gaming</div></div>
             <input id="toggleAutoHide" type="checkbox" class="ios-switch" checked />
           </div>
           <div class="pref-row">
-            <div><div>Instant Logon Startup</div><div class="pref-sub">Zero-delay Task Scheduler launch at login</div></div>
+            <div><div>Launch at sign-in</div><div class="pref-sub">Open VEYL automatically when you sign in</div></div>
             <input id="toggleInstantStartup" type="checkbox" class="ios-switch" checked />
           </div>
+          <div class="pref-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><div>Safe Game Boost Mode</div><div class="pref-sub">High-performance power &amp; trims idle bloat while gaming</div></div>
+              <input id="toggleGameBoost" type="checkbox" class="ios-switch" />
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input id="inputBoostWhitelist" class="clean-input" style="flex:1;" placeholder="Safe mode: never kills OneDrive/Teams/apps" />
+              <button id="btnBoostNow" class="clean-btn">Boost Now</button>
+              <button id="btnRestorePower" class="notes-mini-btn">Restore</button>
+            </div>
+          </div>
           <div class="pref-row">
-            <div><div>Global Hotkeys</div><div class="pref-sub">Alt + N toggle notch · Alt + M instant mic mute</div></div>
+            <div><div>Global Hotkeys</div><div class="pref-sub">Alt + N toggle · Alt + M mic mute · Alt + B mute + pause</div></div>
             <span class="sub-count">Active</span>
           </div>
           <div class="pref-row">
             <div><div>Windows Notifications</div><div class="pref-sub">Sync WhatsApp, Discord &amp; system alerts into notch</div></div>
             <button id="btnWinNotifAccess" class="clean-btn">Windows Privacy</button>
           </div>
-          <div class="pref-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div><div>Auto-Updater (v8.0.0)</div><div id="updateStatusText" class="pref-sub">Check GitHub Releases for new VEYL builds</div></div>
-              <button id="btnCheckUpdates" class="clean-btn">Check</button>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <input id="inputUpdateRepo" class="clean-input" style="flex:1;" placeholder="owner/repo (e.g. rahul/veyl)" />
-              <button id="btnInstallUpdate" class="conv-go-btn" style="display:none;">Install</button>
-            </div>
+          <div class="pref-row">
+            <div><div>Password &amp; OTP Clipboard Shield</div><div class="pref-sub">Skips OTPs, API keys, card numbers &amp; passwords from clipboard history</div></div>
+            <input id="toggleClipPrivacy" type="checkbox" class="ios-switch" checked />
           </div>
+          <div class="pref-row">
+            <div><div>Startup Performance Monitor</div><div class="pref-sub">Last boot-to-notch initialization time</div></div>
+            <span id="startupPerfBadge" class="sub-count">Measuring…</span>
+          </div>
+        </div>
+        <div id="sec-pilot" class="settings-sec">
+          <div class="pane-title">VEYL Pilot</div>
+          <div class="micro-label" style="margin-top:12px;">Browser Companion (Chrome · Brave · Edge)</div>
+          <div id="browserListBox" class="browser-list"></div>
+          <div class="micro-label" style="margin-top:12px;">Custom routines</div>
+          <div class="workflow-builder">
+            <input id="wfTriggerInput" class="clean-input" placeholder="Command name" style="width:125px;" />
+            <input id="wfStepsInput" class="clean-input" placeholder="Steps: dnd on; chrome youtube" style="flex:1;" />
+            <button id="btnAddWorkflow" class="clean-btn">Save</button>
+          </div>
+          <div id="workflowListBox" class="workflow-list"></div>
+          <div class="pref-row">
+            <div><div>Browser Page Bridge (127.0.0.1:48917)</div><div class="pref-sub">Allow Chrome/Brave/Edge extension to send page context for Remember This</div></div>
+            <input id="toggleBrowserBridge" type="checkbox" class="ios-switch" checked />
+          </div>
+          <div class="micro-label" style="margin-top:12px;">Workspaces · Save &amp; Resume</div>
+          <div class="workflow-builder">
+            <input id="wsNameInput" class="clean-input" placeholder="Workspace name (e.g. Editing)" style="flex:1;" />
+            <button id="btnSaveWorkspace" type="button" class="clean-btn">Save Open Apps</button>
+          </div>
+          <div id="workspaceListBox" class="workflow-list"></div>
+          <div class="micro-label" style="margin-top:12px;">Conditional Automation (If → Then)</div>
+          <div class="workflow-builder">
+            <select id="condTriggerSel" class="clean-input" style="flex:1;">
+              <option value="download_complete">When download finishes</option>
+              <option value="battery_low">When battery drops ≤ 20%</option>
+              <option value="game_start">When game starts</option>
+              <option value="game_end">When game closes</option>
+            </select>
+            <select id="condActionSel" class="clean-input" style="flex:1;">
+              <option value="open_downloads">Open Downloads</option>
+              <option value="dnd_on">Enable DND</option>
+              <option value="dnd_off">Disable DND</option>
+              <option value="pause_music">Pause Music</option>
+              <option value="resume_music">Resume Music</option>
+            </select>
+            <button id="btnAddCondRule" type="button" class="clean-btn">Add</button>
+          </div>
+          <div id="condRuleListBox" class="workflow-list"></div>
+          <div class="micro-label" style="margin-top:12px;">Remembered Items (“Remember This”)</div>
+          <div class="workflow-builder">
+            <input id="remItemTitle" class="clean-input" placeholder="Label" style="width:100px;" />
+            <input id="remItemVal" class="clean-input" placeholder="URL or note to remember" style="flex:1;" />
+            <button id="btnAddRemItem" type="button" class="clean-btn">Save</button>
+          </div>
+          <div id="remItemListBox" class="workflow-list"></div>
+        </div>
+
+        <div id="sec-updates" class="settings-sec">
+          <div class="pane-title">Updates</div>
+          <section class="releaseBox">
+            <div class="releaseHead"><span>VEYL for Windows</span><span>v5.0.3</span></div>
+            <div id="updateStatusText" role="status">Ready to check for updates</div>
+            <div class="releaseActions">
+              <button id="btnCheckUpdates" class="clean-btn">Check for updates</button>
+              <button id="btnInstallUpdate" class="conv-go-btn" style="display:none;">Update &amp; Restart</button>
+            </div>
+          </section>
+          <div class="micro-label">Auto-Updater</div>
+          <div class="pref-sub">Checks GitHub Releases when you select Check for updates. You choose when to run the installer.</div>
+          <div id="releaseNotes" hidden></div>
         </div>
       </div>
     </div>
@@ -499,17 +797,24 @@
 
   <!-- Friend-Ready 1-Step First-Run Welcome Card -->
   <div id="welcomeBackdrop" class="settings-backdrop">
-    <div class="welcome-card">
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-label="Welcome to VEYL">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="pane-title" style="margin-bottom:4px;">Welcome to VEYL</div>
-      <div class="pref-sub" style="margin-bottom:14px;">Set your name once so greetings and alerts feel yours.</div>
-      <input id="welcomeNameInput" class="clean-input" style="width:100%;margin-bottom:12px;" placeholder="Your display name" value="Rahul Chaudhary" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <div class="pref-sub" style="margin-bottom:14px;">Your PC, one glance away. Choose a display name.</div>
+      <input id="welcomeNameInput" class="clean-input" style="width:100%;margin-bottom:12px;" placeholder="Your display name" maxlength="40" autocomplete="off" />
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+        <span id="welcomeHint" role="status">Alt + N opens the island</span>
         <button id="btnWelcomeFinish" class="conv-go-btn">Start VEYL</button>
       </div>
     </div>
   </div>
 
   <script src="bridge.js"></script>
+  <script src="pip.js"></script>
+  <script src="commands.js"></script>
+  <script src="island.js"></script>
+  <script src="v5.js"></script>
+  <script src="v5_plus.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

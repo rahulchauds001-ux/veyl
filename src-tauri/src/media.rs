@@ -8,6 +8,7 @@ pub struct MediaState {
     pub artist: String,
     pub album: String,
     pub is_playing: bool,
+    pub is_video: bool,
     pub position_sec: f64,
     pub duration_sec: f64,
     pub thumbnail_data_url: Option<String>,
@@ -21,6 +22,7 @@ impl MediaState {
             artist: String::new(),
             album: String::new(),
             is_playing: false,
+            is_video: false,
             position_sec: 0.0,
             duration_sec: 0.0,
             thumbnail_data_url: None,
@@ -83,6 +85,13 @@ pub fn get_current_media() -> MediaState {
     }
     let artist = props.Artist().map(|s| s.to_string()).unwrap_or_default();
     let album = props.AlbumTitle().map(|s| s.to_string()).unwrap_or_default();
+
+    let is_video = session.GetPlaybackInfo()
+        .and_then(|info| info.PlaybackType())
+        .or_else(|_| props.PlaybackType())
+        .and_then(|kind| kind.Value())
+        .is_ok_and(|kind| kind == windows::Media::MediaPlaybackType::Video)
+        || session.SourceAppUserModelId().is_ok_and(|app| app.to_string().to_ascii_lowercase().contains("youtube"));
 
     let is_playing = session
         .GetPlaybackInfo()
@@ -169,6 +178,7 @@ pub fn get_current_media() -> MediaState {
         artist,
         album,
         is_playing,
+        is_video,
         position_sec,
         duration_sec,
         thumbnail_data_url,
@@ -195,19 +205,14 @@ pub fn send_media_command(action: &str) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     let session = manager.GetCurrentSession().map_err(|e| e.to_string())?;
 
-    match action {
-        "toggle" => {
-            let _ = session.TryTogglePlayPauseAsync().and_then(|op| op.get());
-        }
-        "next" => {
-            let _ = session.TrySkipNextAsync().and_then(|op| op.get());
-        }
-        "prev" => {
-            let _ = session.TrySkipPreviousAsync().and_then(|op| op.get());
-        }
+    let accepted = match action {
+        "toggle" => session.TryTogglePlayPauseAsync(),
+        "pause" => session.TryPauseAsync(),
+        "next" => session.TrySkipNextAsync(),
+        "prev" => session.TrySkipPreviousAsync(),
         _ => return Err("Unknown media action".to_string()),
-    }
-    Ok(())
+    }.and_then(|op| op.get()).map_err(|e| e.to_string())?;
+    if accepted { Ok(()) } else { Err("Player rejected command".into()) }
 }
 
 #[cfg(not(windows))]
@@ -229,11 +234,12 @@ pub fn seek_media(seconds: f64) -> Result<(), String> {
         .and_then(|op| op.get())
         .map_err(|e| e.to_string())?;
     let session = manager.GetCurrentSession().map_err(|e| e.to_string())?;
-    let ticks = (seconds.max(0.0) * 10_000_000.0) as i64;
-    let _ = session
-        .TryChangePlaybackPositionAsync(ticks)
-        .and_then(|op| op.get());
-    Ok(())
+    let offset = session.GetTimelineProperties()
+        .and_then(|t| t.StartTime()).map(|t| t.Duration).unwrap_or(0);
+    let ticks = offset.saturating_add((seconds.max(0.0) * 10_000_000.0) as i64);
+    let accepted = session.TryChangePlaybackPositionAsync(ticks)
+        .and_then(|op| op.get()).map_err(|e| e.to_string())?;
+    if accepted { Ok(()) } else { Err("Player rejected seek".into()) }
 }
 
 #[cfg(not(windows))]
@@ -308,7 +314,7 @@ fn clean_track_title(raw: &str) -> String {
         " ft.",
     ];
     for marker in &lower_markers {
-        if let Some(pos) = s.to_lowercase().find(marker) {
+        if let Some(pos) = s.to_ascii_lowercase().find(marker) {
             s.truncate(pos);
         }
     }
@@ -363,9 +369,8 @@ fn extract_lyrics_from_item(data: &LrcLibResponse) -> Vec<LyricLine> {
         let lines: Vec<LyricLine> = plain
             .lines()
             .filter(|l| !l.trim().is_empty())
-            .enumerate()
-            .map(|(idx, line)| LyricLine {
-                time_sec: (idx as f64) * 3.5,
+            .map(|line| LyricLine {
+                time_sec: -1.0, // Plain text has no seek position.
                 text: line.trim().to_string(),
             })
             .collect();
@@ -410,30 +415,46 @@ async fn lrclib_search(client: &reqwest::Client, query: &str) -> Vec<LyricLine> 
     vec![]
 }
 
-/// Fetches synced LRC (or plain fallback) lyrics from LRCLIB with YouTube/Bollywood title cleaning.
+/// Fetches synced LRC (or plain fallback) lyrics from LRCLIB + lyrics.ovh fallback.
 pub async fn fetch_synced_lyrics(title: &str, artist: &str) -> Vec<LyricLine> {
     if title.trim().is_empty() {
         return vec![];
     }
 
     let client = match reqwest::Client::builder()
-        .user_agent("VEYL/8.0 (Windows Desktop Notch)")
-        .timeout(std::time::Duration::from_secs(6))
+        .user_agent("VEYL/3.0.4 (https://github.com/rahulchauds001-ux/veyl)")
+        .timeout(std::time::Duration::from_secs(3))
         .build()
     {
         Ok(c) => c,
         Err(_) => return vec![],
     };
 
-    let clean_title = clean_track_title(title);
     let clean_artist = artist
         .replace(" - Topic", "")
         .replace("VEVO", "")
         .trim()
         .to_string();
-    let label_channel = is_youtube_label_or_channel(&clean_artist);
 
-    // Tier 1: Exact /api/get when artist is a real singer/band
+    let mut clean_title = clean_track_title(title);
+    let label_channel = is_youtube_label_or_channel(&clean_artist);
+    if let Some((left, right)) = clean_title.split_once(" - ") {
+        let artist_key = clean_artist.to_lowercase();
+        let left = left.trim();
+        let right = right.trim();
+        if !right.is_empty() && !artist_key.is_empty() && left.to_lowercase() == artist_key {
+            clean_title = right.to_owned();
+        } else if !left.is_empty() && right.to_lowercase() == artist_key {
+            clean_title = left.to_owned();
+        }
+    }
+
+    let query = if !label_channel && !clean_artist.is_empty() {
+        format!("{} {}", clean_title, clean_artist)
+    } else {
+        clean_title.clone()
+    };
+    let exact = async {
     if !label_channel && !clean_title.is_empty() {
         let url = format!(
             "https://lrclib.net/api/get?track_name={}&artist_name={}",
@@ -452,38 +473,60 @@ pub async fn fetch_synced_lyrics(title: &str, artist: &str) -> Vec<LyricLine> {
         }
     }
 
-    // Tier 2: /api/search with cleaned title (+ real artist if not a label)
-    let primary_query = if !label_channel {
-        format!("{} {}", clean_title, clean_artist)
-    } else {
-        clean_title.clone()
+        Vec::new()
     };
-    let found = lrclib_search(&client, &primary_query).await;
+    let search = async {
+        if !label_channel && !clean_artist.is_empty() {
+            tokio::time::sleep(std::time::Duration::from_millis(320)).await;
+        }
+        lrclib_search(&client,&query).await
+    };
+    tokio::pin!(exact,search);
+    let found=tokio::select! {
+        rows=&mut exact=> if rows.is_empty(){search.await}else{rows},
+        rows=&mut search=> if rows.is_empty(){exact.await}else{rows},
+    };
     if !found.is_empty() {
         return found;
     }
 
-    // Tier 3: If title is "Song - Extra" or "Artist - Song", try both halves
-    if clean_title.contains(" - ") {
-        for part in clean_title.split(" - ") {
-            let res = lrclib_search(&client, part).await;
-            if !res.is_empty() {
-                return res;
-            }
+    if query!=clean_title && !clean_title.is_empty() {
+        let found_title = lrclib_search(&client, &clean_title).await;
+        if !found_title.is_empty() {
+            return found_title;
         }
     }
 
-    // Tier 4: Pure cleaned title alone (if Tier 2 included artist and missed)
-    if !label_channel {
-        let res = lrclib_search(&client, &clean_title).await;
-        if !res.is_empty() {
-            return res;
+    if !clean_title.is_empty() && !clean_artist.is_empty() {
+        let ovh_url = format!(
+            "https://api.lyrics.ovh/v1/{}/{}",
+            urlencoding::encode(&clean_artist),
+            urlencoding::encode(&clean_title)
+        );
+        if let Ok(resp) = client.get(&ovh_url).send().await {
+            if resp.status().is_success() {
+                if let Ok(val) = resp.json::<serde_json::Value>().await {
+                    if let Some(raw) = val.get("lyrics").and_then(|v| v.as_str()) {
+                        let lines: Vec<LyricLine> = raw
+                            .lines()
+                            .map(|l| l.trim())
+                            .filter(|l| !l.is_empty())
+                            .map(|l| LyricLine {
+                                time_sec: -1.0, // Plain text has no seek position.
+                                text: l.to_string(),
+                            })
+                            .collect();
+                        if !lines.is_empty() {
+                            return lines;
+                        }
+                    }
+                }
+            }
         }
     }
 
     vec![]
 }
-
 fn parse_lrc(raw: &str) -> Vec<LyricLine> {
     let mut lines = Vec::new();
     for line in raw.lines() {
@@ -496,7 +539,10 @@ fn parse_lrc(raw: &str) -> Vec<LyricLine> {
                 if parts.len() == 2 {
                     if let (Ok(mins), Ok(secs)) = (parts[0].parse::<f64>(), parts[1].parse::<f64>())
                     {
-                        timestamps.push(mins * 60.0 + secs);
+                        let time = mins * 60.0 + secs;
+                        if time.is_finite() && time >= 0.0 {
+                            timestamps.push(time);
+                        }
                     }
                 }
                 rest = rest[end_idx + 1..].trim_start();

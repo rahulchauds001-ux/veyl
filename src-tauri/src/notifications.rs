@@ -13,7 +13,7 @@ pub struct SystemNotification {
 /// Reads recent Windows Toast notifications via `UserNotificationListener` on a background MTA thread.
 /// Gracefully returns an empty list if Windows Notification Access is not yet granted.
 #[cfg(windows)]
-pub fn fetch_windows_notifications() -> Vec<SystemNotification> {
+pub fn fetch_windows_notifications(since: i64) -> Vec<SystemNotification> {
     use windows::UI::Notifications::Management::{
         UserNotificationListener, UserNotificationListenerAccessStatus,
     };
@@ -48,11 +48,14 @@ pub fn fetch_windows_notifications() -> Vec<SystemNotification> {
         Err(_) => return vec![],
     };
 
-    for i in 0..count.min(12) {
+    for i in 0..count {
         let Ok(item) = list.GetAt(i) else {
             continue;
         };
-        let id = item.Id().unwrap_or(i);
+        // Filter before truncating, even if Windows granted access after startup.
+        let Ok(created) = item.CreationTime() else { continue };
+        if created.UniversalTime <= since { continue; }
+        let Ok(id) = item.Id() else { continue };
         let app = item
             .AppInfo()
             .and_then(|a| a.DisplayInfo())
@@ -90,22 +93,22 @@ pub fn fetch_windows_notifications() -> Vec<SystemNotification> {
         if body.trim().is_empty() {
             continue;
         }
-        out.push(SystemNotification {
+        out.push((created.UniversalTime, SystemNotification {
             id,
             app,
             title,
             body,
             time: "live".to_string(),
-        });
+        }));
     }
 
-    out.reverse();
-    out.truncate(5);
-    out
+    out.sort_by_key(|(created, _)| *created);
+    let skip = out.len().saturating_sub(20);
+    out.into_iter().skip(skip).map(|(_, item)| item).collect()
 }
 
 #[cfg(not(windows))]
-pub fn fetch_windows_notifications() -> Vec<SystemNotification> {
+pub fn fetch_windows_notifications(_since: i64) -> Vec<SystemNotification> {
     vec![]
 }
 

@@ -96,6 +96,8 @@ impl StatsEngine {
             .filter(|t| *t > 10.0 && *t < 120.0);
 
         let (gpu_usage, gpu_temp_c, gpu_name) = read_nvidia_nvml_safe();
+        #[cfg(windows)]
+        let gpu_usage = gpu_usage.or_else(crate::engine_usage::read);
 
         SystemStats {
             cpu_usage: (cpu_usage * 10.0).round() / 10.0,

@@ -1,8 +1,8 @@
 [package]
 name = "veyl-setup"
-version = "8.0.0"
-description = "VEYL v8.0 Dark Setup Installer"
-authors = ["Rahul Chaudhary"]
+version = "5.0.3"
+description = "VEYL v5.0.3 Dark Setup Installer"
+authors = ["VEYL Contributors"]
 edition = "2021"
 
 [build-dependencies]
@@ -13,6 +13,9 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 dirs = "5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_System_SystemInformation", "Win32_System_Power", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [profile.release]
 opt-level = "s"

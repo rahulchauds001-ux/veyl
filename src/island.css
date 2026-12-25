@@ -1,0 +1,114 @@
+/* Three sizes, one silhouette. Stable controls during dwell and drag. */
+[hidden]{display:none!important}
+:where(button,select,input,[tabindex]):focus-visible{outline:2px solid #91c8ff;outline-offset:1px}
+.notch-shell.peeking:not(.morphing){width:344.8px;height:106.2px;transition:none;border-radius:0 0 19px 19px}
+.notch-shell.peeking.floating:not(.morphing){border-radius:21px}
+.notch-shell.peeking .notch-inner{padding:0}
+.notch-shell.peeking:not(.morphing) .compact-bar{display:none}
+.notch-shell.peeking:not(.morphing) #pip{left:17.3px;top:6px;width:33px;height:33px}
+.notch-shell.peeking .notch-wash{background:radial-gradient(ellipse at 45% -80%,#436f95a3,transparent 80%),linear-gradient(113deg,#0c1018,#05070c);opacity:1}
+.notch-shell.peeking .mini-dock,.notch-shell.peeking .expanded-view,.notch-shell.peeking .side-nav{visibility:hidden!important;pointer-events:none}
+#peekPanel{display:none;position:absolute;inset:0;padding:10px 16px 14px;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.peeking #peekPanel{display:block}
+.peeking.morphing #peekPanel{opacity:var(--peek-alpha);transform:translateY(calc((var(--peek-alpha) - 1)*5px))}
+.peekSummary,.peekRow,.workCard header,.workRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.peekSummary{height:37px;margin-bottom:10px}
+.has-pip .peekSummary{padding-left:41px}
+.peekSummary>div,.workRow>div{min-width:0;flex:1}
+#peekName,#peekDetail,.workRow b,.workRow small,#glanceValue,#convStatus,#qrFileName,.workCard header strong{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#peekName{font-size:14px;font-weight:640;line-height:19px;color:#f5f9ff;letter-spacing:-.02em}
+#peekDetail,.workRow small{font-size:11.4px;font-weight:420;color:#abb7c9;line-height:16px}
+#peekPanel button,.workCard button,#shieldExit{border:0;cursor:pointer;line-height:1.1;font-family:inherit;font-size:12px;font-weight:590;white-space:nowrap;background:#ffffff14;color:#edf4ff;border-radius:22px;transition:background .15s ease,transform .15s ease}
+#peekPanel button{height:33px;flex:1;padding:0 9px;letter-spacing:-.01em}
+#peekPanel #peekFull{flex:1.32}
+#peekPanel #peekSwap{flex:0 0 auto;font-size:11px;color:#a5cfff;background:#80bdf414;height:26px;padding:0 11px}
+#peekPanel #peekOne,.workCard .positive{background:#c9e4ff;color:#112539}
+#peekPanel button:hover,.workCard button:hover,#peekPanel #peekSwap:hover{background:#ffffff27}
+#peekPanel #peekOne:hover,.workCard .positive:hover{background:#e3f2ff}
+#peekPanel button:disabled{opacity:.5;cursor:default}
+#peekPanel button:active,.workCard button:active{transform:scale(.966)}
+.compact-bar{font-variant-numeric:tabular-nums;gap:6px}
+#glance{display:flex;align-items:baseline;justify-content:center;gap:5px;flex:1;min-width:0;color:#f8fbff;font-size:11.5px;letter-spacing:-.02em;font-weight:560}
+#glanceValue{font-size:12px;font-weight:600;color:#a8d6ff}
+#glanceExtra{font-size:10px;color:#a5dcca;font-weight:620}
+[data-primary=music] #glanceName{display:none}
+[data-primary=music] #glanceValue{color:white}
+[data-primary=focus] #glanceValue,[data-primary=result] #glanceValue{color:#90efc6}
+[data-primary=power] #glanceValue{color:#ffc482}
+.compact-left,.compact-right{flex:none}
+#glance:not([hidden])~.compact-right #glanceExtra:not([hidden])+#compactEq,
+.notch-shell[data-primary]:not([data-primary=home]) #compactTime,
+.notch-shell[data-primary]:not([data-primary=music]):not([data-primary=home]) #compactArt,
+.notch-shell[data-primary]:not([data-primary=focus]) #compactPomoRing,
+.notch-shell[data-primary]:not([data-primary=music]):not([data-secondary=music]) #compactEq{display:none!important}
+.morphing #glance{opacity:var(--small-alpha)}
+.morphing .compact-bar{overflow:visible}
+.notch-shell .compact-bar:focus-visible{border-radius:11px}
+#taskNext{cursor:pointer}
+#taskNext:hover{color:#badbff}
+#hoverMode{width:141px;font-size:12px}
+#inputName{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#convStatus{max-width:235px;font-size:11px}
+.smallLink{border:none;font:inherit;letter-spacing:0;text-transform:none;color:#b3d8ff;padding:2px 4px;background:transparent;cursor:pointer;font-weight:600}
+.smallLink:hover{text-decoration:underline}
+#collections{color:#cbe0ff}
+#workCard,#qrShareOverlay{position:absolute;inset:0;z-index:40;border-radius:15px;background:linear-gradient(122deg,#141e2b,#0c1119 80%);color:#f4f7fd;box-shadow:inset 0 0 0 1px #ffffff12}
+#workCard{padding:12px 17px}
+.workCard header{font-size:15px;letter-spacing:-.025em;padding-bottom:6px}
+#workBody{overflow:auto;height:calc(100% - 35px);padding-right:4px}
+.workCard button{height:28px;font-size:11.8px;padding:0 13px}
+.workCard #workClose{width:27px;padding:0;font-size:19px;font-weight:400}
+.workRow{border-top:1px solid #ffffff13;padding:9px 0;gap:6px}
+.workRow b{font-size:12.5px;line-height:18px;font-weight:600}
+.workRow input{max-width:184px;background:#080e17;color:#fff;border:1px solid #35465b;border-radius:8px;font-size:12px;padding:7px 10px}
+.in-detail .expanded-view{height:244px}
+.in-detail #pip,.in-detail .side-nav{visibility:hidden}
+.in-detail .expanded-view>:not(#workCard,#qrShareOverlay,#inlineFeedback){visibility:hidden}
+#qrShareOverlay{padding:20px;gap:21px}
+#qrShareOverlay .qr-svg-box{width:184px;height:184px;padding:3px}
+#qrShareOverlay .qr-meta-col{min-width:0;flex:1}
+#qrFileName{color:white;font-size:16px;letter-spacing:-.02em}
+#qrCountdown{font-size:13px;font-variant-numeric:tabular-nums;color:#8aefcb}
+#qrUrlText{font-size:11.5px;color:#b3bdd0}
+#inlineFeedback{z-index:70}
+body.private .notch-shell{transition:none!important;width:220px!important;height:36px!important}
+body.private .notch-inner{padding:0}
+body.private .notch-inner>*:not(#shieldExit),body.private .notch-shell>:not(.notch-inner,.surface-fill,.edge-outline),
+body.private .surface-fill>*,body.private .settings-backdrop,body.private #inlineFeedback{display:none!important}
+body.private .surface-fill{background:#090d14!important;opacity:1!important}
+#shieldExit{width:100%;height:100%;background:#090d14;color:#c5d9ef;font-variant-numeric:tabular-nums}
+#shieldExit:disabled{cursor:default}
+@media(prefers-reduced-motion:reduce){#peekPanel button,.workCard button,.notch-shell{transition:none!important}}
+@media(forced-colors:active){#peekPanel button,.workCard button,#shieldExit{border:1px solid ButtonText}}
+
+
+#sec-appearance .pref-row+.pref-sub{margin:6px 0 18px;line-height:1.45}
+#convDropLabel{max-width:208px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#peekSwap:focus-visible{outline-offset:2px}
+#peekPanel #peekOne{font-weight:660}
+
+/* Keep the active state on one line even at fractional scaling. */
+.exp-quick-actions{flex:none;gap:3px}
+.exp-top-right{gap:3px!important}
+.exp-top{grid-template-columns:minmax(0,1fr) auto minmax(209px,1fr)}
+#btnDndToggle{flex:none;height:24px;padding:0 6px;line-height:1;white-space:nowrap}
+#dndPillLabel{display:block;white-space:nowrap;line-height:15px;flex:none}
+
+
+.pip-test{gap:7px}
+.pip-test>div{flex:1;min-width:0}
+#pipMirror{width:46px;height:46px;flex:none}
+#pipMotion{width:103px;flex:none}
+#pipSignal[data-live="true"]{color:#a2dbca}
+
+.releaseBox{margin:18px 0 22px;padding:17px;border-radius:16px;border:1px solid #ffffff17;background:linear-gradient(115deg,#628fe71b,#ffffff05)}
+.releaseHead,.releaseActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.releaseHead{justify-content:space-between;font-size:14px;font-weight:600}
+.releaseHead span+span{font-size:11px;font-weight:500;color:#b9d4ff;padding:4px 9px;background:#639efe20;border-radius:10px}
+#updateStatusText{font-size:12px;color:#c0cce2;line-height:1.5;overflow-wrap:anywhere;margin:10px 0 15px}
+#sec-updates .clean-btn,#sec-updates .conv-go-btn{width:auto;height:30px;padding:0 11px;white-space:nowrap;font-size:11px}
+#sec-updates button:disabled{opacity:.6;cursor:wait}
+#releaseNotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;line-height:1.5;color:#cad5e7;margin-top:18px}
+
+.notch-shell.instant-hover:not(.toast-mode){transition:none}
+#islandMotion{width:106px;flex:none}

@@ -1,168 +1,206 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VEYL Setup</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", sans-serif; }
-  html, body { width: 100%; height: 100%; background: radial-gradient(circle at 50% 0%, #10192b 0%, #07080c 58%, #050507 100%); color: #fff; overflow: hidden; }
-  .win { display: flex; flex-direction: column; height: 100%; border: 1px solid rgba(255,255,255,0.08); }
-  .titlebar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; -webkit-app-region: drag; }
-  .tb-title { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.82); }
-  .tb-btns { display: flex; gap: 10px; -webkit-app-region: no-drag; }
-  .tb-btn { background: none; border: none; color: rgba(255,255,255,0.62); font-size: 15px; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
-  .tb-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
-  .body { flex: 1; padding: 16px 32px; display: flex; flex-direction: column; justify-content: center; }
-  .step { display: none; flex-direction: column; gap: 14px; }
-  .step.active { display: flex; }
-  .center { align-items: center; text-align: center; }
-  .logo-badge { width: 64px; height: 64px; border-radius: 18px; background: #141417; box-shadow: 0 8px 24px rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.12); display: grid; place-items: center; margin-bottom: 6px; }
-  h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-  .sub { font-size: 13px; color: rgba(255,255,255,0.62); }
-  .field-label { font-size: 12px; color: rgba(255,255,255,0.65); margin-bottom: 6px; }
-  .path-input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none; }
-  .opt-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03); cursor: pointer; }
-  .opt-card.selected { border-color: #0a84ff; background: rgba(10,132,255,0.12); }
-  .radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5); display: grid; place-items: center; }
-  .opt-card.selected .radio { border-color: #0a84ff; background: #0a84ff; }
-  .opt-card.selected .radio::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
-  .opt-title { font-size: 13.5px; font-weight: 600; }
-  .opt-sub { font-size: 11.5px; color: rgba(255,255,255,0.55); margin-top: 2px; }
-  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.10); background: rgba(255,255,255,0.03); font-size: 13px; }
-  .switch { appearance: none; width: 38px; height: 22px; border-radius: 99px; background: rgba(255,255,255,0.18); position: relative; cursor: pointer; transition: 0.2s; }
-  .switch:checked { background: #0a84ff; }
-  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: 0.2s; }
-  .switch:checked::after { transform: translateX(16px); }
-  .footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px 20px; }
-  .btn { border: none; border-radius: 10px; padding: 9px 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .btn-ghost { background: rgba(255,255,255,0.09); color: #fff; }
-  .btn-ghost:hover { background: rgba(255,255,255,0.15); }
-  .btn-primary { background: #0a84ff; color: #fff; }
-  .btn-primary:hover { background: #2693ff; }
-  .check-circle { width: 52px; height: 52px; border-radius: 50%; border: 2.5px solid #30d158; display: grid; place-items: center; color: #30d158; margin-bottom: 6px; }
-  .err { color: #ff453a; font-size: 12px; min-height: 16px; }
+*{box-sizing:border-box}html,body{margin:0;background:transparent;width:100%;height:100%;overflow:hidden;color-scheme:dark}
+body{font:14px/1.42 "Segoe UI Variable Text","Segoe UI",Arial,sans-serif;color:#f6f7fa;user-select:none}
+.win{width:100%;height:100%;border-radius:19px;overflow:hidden;display:grid;grid-template-rows:50px minmax(0,1fr) 78px;background:radial-gradient(ellipse at 50% 0,#202c43 0,transparent 56%),#101219;box-shadow:inset 0 0 0 1px #ffffff16}
+header,footer,.row,.side,.choice,.pair{display:flex;align-items:center}
+header{gap:9px;padding:0 14px 0 21px;color:#d2daea;font-size:12px;font-weight:600}
+header svg{width:21px;pointer-events:none}header span{flex:1}button,input,select,textarea{font:inherit;color:inherit}
+button,select,label{cursor:pointer}button{border:0;background:none;border-radius:12px;padding:11px 22px;font-weight:600;font-size:13px;transition:background .16s,transform .14s}
+button:hover{background:#ffffff0c}button:active{transform:scale(.97)}button:disabled{opacity:.48;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #9dcaff;outline-offset:2px}
+header button{display:grid;place-items:center;width:31px;height:31px;padding:0;color:#b7bfcb;font-size:19px;border-radius:9px;font-weight:400}
+#btnClose:hover{background:#a82e41;color:white}
+main{min-height:0;padding:0 34px}
+.step{display:none;height:100%;flex-direction:column;justify-content:center;align-items:center;text-align:center;animation:appear .36s cubic-bezier(.17,.76,.24,1)}
+.active{display:flex}h1,p,h2{margin:0}h1{font-size:32px;line-height:1.17;letter-spacing:-1.35px;font-weight:620}h2{font-size:23px;letter-spacing:-.68px;font-weight:600}
+.sub{color:#adb7c9;line-height:1.55;margin-top:11px;font-size:14px}
+small,.small{color:#aab5c9;font-size:12px;display:block;font-weight:400}
+.hero{position:relative;height:146px;width:100%;display:grid;place-items:center;background:radial-gradient(ellipse at center,#407fdf30 0,transparent 64%)}
+.island{background:linear-gradient(155deg,#131923,#030509 55%);box-shadow:inset 0 1px 1px #cedcff40,0 14px 20px -7px #000b,0 12px 45px -10px #4e99fa45;border-radius:60px;display:flex;align-items:center;justify-content:space-between;padding:0 23px 0 10px;width:185px;height:74px;animation:float 5s ease-in-out infinite}
+.pip{flex:none;position:relative;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:radial-gradient(ellipse at 35% 16%,#fff 0,#f3f9ff 28%,#cce7ff 55%,#6db1fc 93%);box-shadow:inset -2px -3px 6px #4380d267,0 2px 20px #55b7ff55}
+.face,.wave{display:flex;align-items:center;gap:7px}.face{transition:translate .35s cubic-bezier(.15,.8,.3,1)}
+.face i{height:16px;width:6.5px;background:#10152a;border-radius:9px;animation:blink 5s infinite}
+.wave{gap:4px}.wave i{width:4px;height:10px;border-radius:3px;background:#9ccaff;animation:beat 1.6s ease-in-out infinite alternate}
+.wave i:nth-child(2),.wave i:nth-child(6){height:17px;animation-delay:-1s}.wave i:nth-child(3){height:25px;animation-delay:-.4s}.wave i:nth-child(4){height:14px;animation-delay:-1.2s}.wave i:nth-child(5){height:21px;animation-delay:-.8s}
+#deviceInfo{margin-top:26px;color:#b8d9fe;font-size:12.5px;display:flex;align-items:center;gap:8px}
+#deviceInfo:not(:empty)::before{content:"";width:6px;height:6px;border-radius:50%;background:#87eac1;box-shadow:0 0 10px #73deb766}
+footer{justify-content:space-between;margin:0 28px;border-top:1px solid #ffffff10;gap:14px}
+.primary{background:#dcecff;color:#0c1726;min-width:132px;box-shadow:0 4px 21px -6px #5298e43d}.primary:hover{background:#fff}
+.ghost{padding-inline:11px;color:#ced6e1}.danger{background:#ffbabb;color:#391519}.danger:hover{background:#ffd0ce}
+#step2{align-items:stretch;text-align:left;gap:10px}
+.pair{gap:11px}.choice{flex:1;display:block;text-align:left;padding:12px 14px;border:1px solid #ffffff16;background:#ffffff04}
+.choice.selected{background:#508df21a;border-color:#82b7fcab}.choice small{margin-top:3px;font-size:11.5px}
+.path{min-width:0;width:100%;background:#060a105c;color:#b5c0d1;border:1px solid #ffffff0c;border-radius:9px;font-size:12px;padding:9px 12px;user-select:text}
+.row{width:100%;justify-content:space-between;gap:12px;min-height:33px;text-align:left;font-size:13px;font-weight:500}
+.switch{appearance:none;margin:0;background:#4b5261;border-radius:20px;width:35px;height:21px;flex:none;cursor:pointer;transition:background .18s}
+.switch::before{content:"";display:block;margin:3px;border-radius:50%;background:#fff;width:15px;height:15px;transition:transform .22s cubic-bezier(.2,.75,.2,1)}
+.switch:checked{background:#367ce6}.switch:checked::before{transform:translateX(14px)}
+#chkWipeData:checked{background:#bb4356}.err{color:#ffb3b3;font-size:12px;max-height:53px;overflow:auto}.err:empty{display:none}
+.complete{height:72px;width:72px;border-radius:50%;background:#123a35;display:grid;place-items:center;color:#94f2ce;margin-bottom:26px}
+.complete svg{width:38px;stroke-dasharray:40;animation:draw .5s .08s both}
+#step3 .row,#stepUn1 .row{padding:16px;background:#ffffff06;border-radius:14px;margin:27px 0 12px}
+#step3 .row{width:270px}#stepUn1 .pip{margin-bottom:22px}
+#stepUn1 .face i{height:7px;width:8px;transform:translateY(3px)}
+#stepUn1 .sub{max-width:385px}
+#stepUn2 .complete{width:45px;height:45px;margin-bottom:12px}#stepUn2 .complete svg{width:26px}
+#stepUn2 .sub{margin:7px 0 15px;font-size:13px}
+.survey{padding:14px 16px;border-radius:16px;display:grid;gap:8px;width:100%;background:#ffffff05;text-align:left}
+select,textarea{width:100%;padding:8px 10px;background:#161c26;border:1px solid #ffffff1d;border-radius:9px;font-size:13px;resize:none;user-select:text}
+.survey small{font-size:11.6px;line-height:1.4}.survey label{font-size:13px;font-weight:600}
+#btnFeedback{color:#abd2ff;padding-inline:10px}
+[hidden]{display:none!important}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}}
+@keyframes draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes float{50%{transform:translateY(-3px)}}
+@keyframes blink{0%,47%,51%,100%{scale:1 1}49%{scale:1 .09}}
+@keyframes beat{to{transform:scaleY(.58);opacity:.75}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="win">
-  <div class="titlebar" data-tauri-drag-region>
-    <span class="tb-title">VEYL Setup</span>
-    <div class="tb-btns">
-      <button id="btnMin" class="tb-btn">&#8211;</button>
-      <button id="btnClose" class="tb-btn">&times;</button>
-    </div>
-  </div>
-  <div class="body">
-    <div id="step1" class="step center active">
-      <div class="logo-badge">
-        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs><clipPath id="veylPill"><rect x="10" y="21" width="40" height="22" rx="11"/></clipPath></defs>
-          <g clip-path="url(#veylPill)">
-            <rect x="10" y="21" width="40" height="22" fill="#ffffff"/>
-            <line x1="21" y1="45" x2="39" y2="19" stroke="#111114" stroke-width="4.2"/>
-          </g>
-          <circle cx="53" cy="18" r="3.4" fill="#ffffff"/>
-        </svg>
-      </div>
-      <h1>Welcome to VEYL</h1>
-      <div class="sub">This will install VEYL v8.0.0 on your computer.</div>
-    </div>
-
-    <div id="step2" class="step">
-      <h1 style="font-size:19px;">Install options</h1>
-      <div>
-        <div class="field-label">Install location</div>
-        <input id="installDir" class="path-input" value="" />
-      </div>
-      <div id="optUser" class="opt-card selected">
-        <div class="radio"></div>
-        <div><div class="opt-title">Just me</div><div class="opt-sub">Installs for your account only, no admin needed</div></div>
-      </div>
-      <div id="optAll" class="opt-card">
-        <div class="radio"></div>
-        <div><div class="opt-title">All users</div><div class="opt-sub">Available to everyone on this PC, requires admin</div></div>
-      </div>
-      <div class="toggle-row">
-        <span>Create a desktop shortcut</span>
-        <input id="chkShortcut" type="checkbox" class="switch" checked />
-      </div>
-      <div id="errText" class="err"></div>
-    </div>
-
-    <div id="step3" class="step center">
-      <div class="check-circle">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-      </div>
-      <h1>VEYL is installed</h1>
-      <div class="sub">Setup finished successfully.</div>
-      <div class="toggle-row" style="width:240px;margin-top:6px;">
-        <span>Launch VEYL now</span>
-        <input id="chkLaunch" type="checkbox" class="switch" checked />
-      </div>
-    </div>
-  </div>
-
-  <div id="foot1" class="footer">
-    <button id="btnCancel" class="btn btn-ghost">Cancel</button>
-    <button id="btnContinue" class="btn btn-primary">Continue</button>
-  </div>
-  <div id="foot2" class="footer" style="display:none;">
-    <button id="btnBack" class="btn btn-ghost">Back</button>
-    <button id="btnInstall" class="btn btn-primary">Install</button>
-  </div>
-  <div id="foot3" class="footer" style="display:none;">
-    <button id="btnOpenFolder" class="btn btn-ghost">Open folder</button>
-    <button id="btnFinish" class="btn btn-primary">Launch VEYL</button>
-  </div>
+<header data-tauri-drag-region><svg viewBox="0 0 26 22" fill="currentColor"><rect x="1" y="6" width="22" height="11" rx="5.5"/><path d="M8 18L15 5" stroke="#1c2538" stroke-width="2.3"/><circle cx="23" cy="4" r="2"/></svg>
+<span id="tbTitle" data-tauri-drag-region>VEYL 5.0.3</span><button id="btnMin" aria-label="Minimize">−</button><button id="btnClose" aria-label="Close">×</button></header>
+<main>
+<section id="step1" class="step">
+<div class="hero" aria-hidden="true"><div class="island"><div class="pip"><div class="face"><i></i><i></i></div></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<h1>Meet VEYL 5.0.3</h1><p class="sub">Your PC, one glance away.<br>Ultra-lightweight Dynamic Island, Pip companion &amp; smart PC control.</p>
+<div id="deviceInfo"></div><div id="bootError" class="err" role="alert"></div></section>
+<section id="step2" class="step">
+<h2>Make it yours</h2>
+<div class="pair">
+<button id="optUser" class="choice selected" aria-pressed="true">Just me<small>Your Windows account</small></button>
+<button id="optAll" class="choice" aria-pressed="false">All users<small id="allHint">Requires administrator</small></button>
+</div>
+<input id="installDir" aria-label="Install location" class="path" spellcheck="false">
+<label class="row">Create a desktop shortcut<input id="chkShortcut" type="checkbox" class="switch" checked></label>
+<label class="row">Launch when I sign in<input id="chkStartup" type="checkbox" class="switch" checked></label>
+<label id="profileChoice" class="row" hidden><span>Start fresh<small>Back up my existing profile and reset VEYL</small></span><input id="chkFresh" type="checkbox" class="switch"></label>
+<div id="errText" class="err" role="alert"></div></section>
+<section id="step3" class="step">
+<div class="complete"></div><h1>You're all set</h1><p class="sub">Find VEYL at the top of your screen.<br>Press Alt + N to open your island.</p>
+<label class="row">Launch VEYL now<input id="chkLaunch" type="checkbox" class="switch" checked></label><div id="launchError" role="alert" class="err"></div>
+</section>
+<section id="stepUn1" class="step">
+<div class="pip" aria-hidden="true"><div class="face"><i></i><i></i></div></div>
+<h1>Remove VEYL?</h1><p class="sub">This removes the app, its shortcuts and startup entry. Your files on the Shelf stay on your PC.</p>
+<label id="legacyFiles" class="row" style="margin:14px 0 8px;display:none"><span>Remove legacy downloads<small id="aiRecoverLabel"></small></span><input id="chkRemoveAi" type="checkbox" class="switch"></label>
+<label class="row" style="margin:0 0 10px"><span>Also delete personal notes, reminders &amp; settings<small>Optional · Permanent deletion of your VEYL profile.</small></span><input id="chkWipeData" type="checkbox" class="switch"></label>
+<div id="unErrText" class="err" role="alert"></div></section>
+<section id="stepUn2" class="step">
+<div class="complete"></div><h2>VEYL has been removed</h2>
+<p id="kept" class="sub"></p><div class="survey">
+<label for="reason">What could we improve? <span style="color:#9daabf;font-weight:400">Optional</span></label>
+<select id="reason"><option value="">Choose a reason</option><option>Glitch</option><option>Crash</option><option>RAM usage</option><option>Performance</option><option>Other</option></select>
+<textarea id="note" maxlength="180" rows="2" aria-label="Feedback" placeholder="What happened? Leave out private details."></textarea>
+<small>Review opens a public GitHub issue draft in your browser. GitHub receives the draft URL. Only you can post it.</small>
+<div id="reviewError" role="status" class="err"></div></div></section>
+</main>
+<footer id="foot1" hidden><button id="btnCancel" class="ghost">Cancel</button><button id="btnContinue" class="primary" disabled>Continue</button></footer>
+<footer id="foot2" hidden><button id="btnBack" class="ghost">Back</button><button id="btnInstall" class="primary">Install</button></footer>
+<footer id="foot3" hidden><button id="btnOpenFolder" class="ghost">Open folder</button><button id="btnFinish" class="primary">Launch VEYL</button></footer>
+<footer id="footUn1" hidden><button id="btnUnCancel" class="ghost">Cancel</button><button id="btnUninstall" class="primary danger">Uninstall</button></footer>
+<footer id="footUn2" hidden><button id="btnFeedback" disabled>Review on GitHub</button><button id="btnUnClose" class="primary">Close</button></footer>
 </div>
 <script>
-  const inv = (cmd, args) => window.__TAURI__.core.invoke(cmd, args || {});
-  const win = () => window.__TAURI__.window.getCurrentWindow();
-  let installedExe = "";
-  let allUsers = false;
-
-  const showStep = (n) => {
-    [1,2,3].forEach(i => {
-      document.getElementById("step"+i).classList.toggle("active", i === n);
-      document.getElementById("foot"+i).style.display = i === n ? "flex" : "none";
-    });
-  };
-  const refreshDir = async () => {
-    document.getElementById("installDir").value = await inv("get_default_install_dir", { allUsers });
-  };
-  refreshDir();
-
-  document.getElementById("btnMin").onclick = () => win().minimize();
-  document.getElementById("btnClose").onclick = () => win().close();
-  document.getElementById("btnCancel").onclick = () => win().close();
-  document.getElementById("btnContinue").onclick = () => showStep(2);
-  document.getElementById("btnBack").onclick = () => showStep(1);
-  document.getElementById("optUser").onclick = () => { allUsers = false; document.getElementById("optUser").classList.add("selected"); document.getElementById("optAll").classList.remove("selected"); refreshDir(); };
-  document.getElementById("optAll").onclick = () => { allUsers = true; document.getElementById("optAll").classList.add("selected"); document.getElementById("optUser").classList.remove("selected"); refreshDir(); };
-  document.getElementById("btnInstall").onclick = async () => {
-    const btn = document.getElementById("btnInstall");
-    document.getElementById("errText").textContent = "";
-    btn.textContent = "Installing...";
-    btn.disabled = true;
-    try {
-      installedExe = await inv("run_install", {
-        installDir: document.getElementById("installDir").value.trim(),
-        desktopShortcut: document.getElementById("chkShortcut").checked
-      });
-      showStep(3);
-    } catch (e) {
-      document.getElementById("errText").textContent = String(e);
-      btn.textContent = "Install";
-      btn.disabled = false;
+const get=id=>document.getElementById(id);
+const invoke=(key,args)=>window.__TAURI__.core.invoke(key,args||{});
+const win=()=>window.__TAURI__.window.getCurrentWindow();
+let allUsers=false,uninstallDir="",busy=false,revision=0;
+for(const mark of document.querySelectorAll(".complete"))mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m7 16 6 6 12-13"/></svg>';
+function view(n){
+  for(const section of document.querySelectorAll(".step"))section.classList.toggle("active",section.id==="step"+n);
+  for(const footer of document.querySelectorAll("footer"))footer.hidden=footer.id!=="foot"+n;
+}
+function lock(value){
+  busy=value;
+  for(const id of ["btnBack","btnClose","btnUnCancel","btnInstall","btnUninstall","optUser","optAll","chkShortcut","chkStartup","chkFresh","chkRemoveAi","chkWipeData","installDir"])get(id).disabled=value;
+}
+function error(id,e){get(id).textContent=String(e)}
+async function scope(all){
+  if(busy)return;
+  const id=++revision;allUsers=all;
+  get("btnInstall").disabled=true;get("errText").textContent="";get("installDir").value="";get("installDir").disabled=true;
+  for(const [key,selected] of [["optAll",all],["optUser",!all]]){
+    get(key).classList.toggle("selected",selected);get(key).setAttribute("aria-pressed",String(selected));
+  }
+  try{
+    const path=await invoke("get_default_install_dir",{allUsers:all});
+    if(id!==revision)return;
+    get("installDir").disabled=false;get("installDir").value=path;get("installDir").title=path;
+    get("btnInstall").disabled=!path;
+  }catch(e){if(id===revision){get("installDir").disabled=false;get("btnInstall").disabled=false;error("errText",e)}}
+}
+async function boot(){
+  try{
+    const info=await invoke("get_installer_mode");
+    if(info.mode==="uninstall"){
+      uninstallDir=info.installDir;get("tbTitle").textContent="VEYL 5.0.3   /   Uninstall";
+      const mb=Number(info.aiStorageMb||0);
+      if(mb>0){get("legacyFiles").style.display="flex";get("aiRecoverLabel").textContent=mb+" MB from previous versions, including offline models and runtime."; }
+      view("Un1");
+    }else{
+      get("tbTitle").textContent="VEYL 5.0.3   /   Setup";
+      if(info.device){
+        const {ramMb,profile,reason}=info.device;
+        get("deviceInfo").textContent=(ramMb?Number((ramMb/1024).toFixed(1))+" GB RAM   ·   ":"")+"Auto   ·   "+profile+
+          (reason==="saver"?"   ·   Battery Saver":reason==="pressure"?"   ·   Low memory":"");
+      }
+      if(info.elevated)get("allHint").textContent="Everyone on this PC";
+      get("profileChoice").hidden=!info.profileFound;
+      view("1");get("btnContinue").disabled=false;scope(false);
     }
-  };
-  document.getElementById("btnOpenFolder").onclick = () => inv("open_install_folder", { installDir: document.getElementById("installDir").value.trim() });
-  document.getElementById("btnFinish").onclick = async () => {
-    if (document.getElementById("chkLaunch").checked && installedExe) {
-      await inv("launch_installed_app", { exePath: installedExe }).catch(() => {});
-    }
-    win().close();
-  };
-</script>
-</body>
-</html>
+  }catch(e){view("1");error("bootError","Setup could not load. Close this window and retry.")}
+  try{await win().show()}catch{}
+}
+for(const id of ["btnClose","btnCancel","btnUnClose","btnUnCancel"])get(id).onclick=()=>{if(!busy)win().close()};
+get("btnMin").onclick=()=>win().minimize();
+get("btnContinue").onclick=()=>view("2");get("btnBack").onclick=()=>view("1");
+get("optUser").onclick=()=>scope(false);get("optAll").onclick=()=>scope(true);
+get("btnInstall").onclick=async()=>{
+  if(busy||get("btnInstall").disabled)return;
+  lock(true);error("errText","");get("btnInstall").textContent="Installing…";
+  try{
+    await invoke("run_install",{installDir:get("installDir").value,desktopShortcut:get("chkShortcut").checked,
+      freshProfile:get("chkFresh").checked,autoStartup:get("chkStartup").checked,allUsers});
+    view("3");
+  }catch(e){error("errText",e)}
+  finally{lock(false);get("btnInstall").textContent="Install"}
+};
+get("chkLaunch").onchange=e=>get("btnFinish").textContent=e.target.checked?"Launch VEYL":"Finish";
+get("btnOpenFolder").onclick=()=>invoke("open_install_folder").catch(e=>error("launchError",e));
+get("btnFinish").onclick=async()=>{
+  get("btnFinish").disabled=true;
+  try{if(get("chkLaunch").checked)await invoke("launch_installed_app");await win().close()}
+  catch(e){error("launchError","Launch failed. Try opening VEYL from the Start menu.");get("btnFinish").disabled=false}
+};
+get("btnUninstall").onclick=async()=>{
+  if(busy)return;
+  lock(true);error("unErrText","");get("btnUninstall").textContent="Removing…";
+  try{
+    const removeAi=get("chkRemoveAi").checked;
+    const wipeData=get("chkWipeData").checked;
+    await invoke("run_uninstall",{installDir:uninstallDir,removeAi,wipeData});
+    get("kept").textContent=(removeAi?"Legacy files cleaned. ":"")+(wipeData?"Personal notes & settings deleted.":"Personal notes & settings kept for a future reinstall.");
+    view("Un2");
+  }catch(e){error("unErrText",e)}
+  finally{lock(false);get("btnUninstall").textContent="Uninstall"}
+};
+get("reason").onchange=()=>get("btnFeedback").disabled=!get("reason").value;
+get("btnFeedback").onclick=async()=>{
+  get("btnFeedback").disabled=true;error("reviewError","");
+  try{await invoke("review_feedback",{reason:get("reason").value,note:get("note").value.trim()})}
+  catch(e){error("reviewError",e)}
+  finally{get("btnFeedback").disabled=false}
+};
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const face=document.querySelector("#step1 .face");
+  document.onpointermove=e=>{if(get("step1").classList.contains("active"))face.style.translate=((e.clientX/innerWidth-.5)*8)+"px "+((e.clientY/innerHeight-.5)*6)+"px"};
+}
+boot();
+</script></body></html>
