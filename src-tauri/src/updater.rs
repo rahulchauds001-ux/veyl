@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-pub const CURRENT_VERSION: &str = "5.0.0";
+pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const OFFICIAL_GITHUB_REPO: &str = "rahulchauds001-ux/veyl";
 
 #[derive(Debug, Clone, Serialize)]
@@ -43,7 +43,7 @@ fn parse_semver(v: &str) -> (u32, u32, u32) {
 pub async fn check_github_update(_repo: &str) -> Result<UpdateInfo, String> {
     let url = format!("https://api.github.com/repos/{}/releases/latest", OFFICIAL_GITHUB_REPO);
     let client = reqwest::Client::builder()
-        .user_agent("VEYL-Updater/5.0.0")
+        .user_agent(concat!("VEYL-Updater/", env!("CARGO_PKG_VERSION")))
         .timeout(std::time::Duration::from_secs(8))
         .build()
         .map_err(|e| e.to_string())?;
@@ -75,7 +75,7 @@ pub async fn check_github_update(_repo: &str) -> Result<UpdateInfo, String> {
 
 pub async fn download_and_launch_installer(download_url: &str) -> Result<String, String> {
     let client = reqwest::Client::builder()
-        .user_agent("VEYL-Updater/5.0.0")
+        .user_agent(concat!("VEYL-Updater/", env!("CARGO_PKG_VERSION")))
         .timeout(std::time::Duration::from_secs(120))
         .build()
         .map_err(|e| e.to_string())?;

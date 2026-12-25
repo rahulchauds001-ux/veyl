@@ -1,19 +1,32 @@
 <p align="center">
-  <img src="assets/veyl-logo.png" width="96" height="96" alt="VEYL Logo" />
+  <img src="assets/veyl-logo.png" width="80" height="80" alt="VEYL" />
 </p>
 
 <h1 align="center">VEYL 5.0.3</h1>
-<p align="center">Ultra-lightweight Dynamic Island & Desktop Notch for Windows 10/11 — built in Rust + Tauri v2.</p>
 
-**Windows x64 preview** | [Stable releases](https://github.com/rahulchauds001-ux/veyl/releases/latest)
+<p align="center">
+  A desktop notch for Windows 10 and 11. Control music, launch apps and keep files within reach.
+</p>
 
-This is a separate preview of the 5.x series. It shares its Windows app ID and profile with the stable edition. If you use v8, test this build on a separate Windows machine to avoid replacing your installation. The built-in update checker follows the stable channel.
+<p align="center">
+  <a href="https://github.com/rahulchauds001-ux/veyl/releases/download/v5.0.3/VEYL-Setup-v5.0.3.exe"><strong>Download VEYL 5.0.3 for Windows (x64)</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/rahulchauds001-ux/veyl/releases/tag/v5.0.3">Release notes</a> &nbsp; · &nbsp;
+  <a href="#build-on-windows">Build from source</a>
+</p>
+<p align="center"><sub>Unsigned installer · Windows 10/11 x64 · Microsoft Edge WebView2 required</sub></p>
 
-## VEYL 5.0.3
+**Installing VEYL** — Run `VEYL-Setup-v5.0.3.exe`. Keep **Start fresh** unchecked to preserve your profile. If you already use v8, this is a lower version and uses the same installation and profile. Use a separate machine to try it without replacing v8.
+
+<p align="center">
+  <img src="docs/images/lyrics.png" width="676" alt="VEYL with music controls and synced lyrics" /><br />
+  <sub>Classic mode with sample media from the earlier Windows build</sub>
+</p>
+
+## What's new in 5.0.3
 
 Press **Alt+K** to open Commands. Type an app name or a saved routine, then press Enter. Under **Settings → VEYL Pilot**, create custom routines, save workspaces and set up conditional actions. **Alt+M** still toggles Windows microphone mute.
 
-This edition removes the speech assistant, wake-word settings, spoken replies and model store. Previous assistant preferences are ignored. Normal updates preserve notes, profile data and saved workflows. Keep **Start fresh** unchecked during an upgrade.
+This edition removes the speech assistant, wake-word settings, spoken replies and model store. Previous assistant preferences are ignored. Normal updates preserve notes, profile data and saved workflows. The update checker now reads the installed package version.
 
 ## Three ways to use the island
 
